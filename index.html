@@ -29,6 +29,20 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 .pick{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--hot);color:var(--on);font-weight:600;font-size:17px;cursor:pointer;margin-top:14px}
 .pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:14px}summary{cursor:pointer;font-weight:600;padding:11px 0}details p{padding:0 0 12px}
+#hero{margin:20px 0 8px}.scr{position:relative;aspect-ratio:52/42;border-radius:18px;overflow:hidden;background:var(--land);border:1px solid var(--line);font-size:14px}.scr>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.scr path{fill:none;stroke-linecap:round;stroke-linejoin:round}.riv{stroke:light-dark(#c4d6dd,#26353c);stroke-width:34}.str path{stroke:light-dark(#fff,#2c2826);stroke-width:5}
+.trk path{stroke:var(--hot);stroke-width:4;stroke-opacity:.42;transition:stroke .7s,stroke-opacity .5s}.draw .trk path{stroke-dasharray:1;animation:dr 1.6s var(--d) both}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#hero:not([data-s="0"]) .b0{stroke:light-dark(#d11f3a,#ff5a70)}#hero:not([data-s="0"]) .b1{stroke:light-dark(#f08000,#ff9d2e)}#hero:not([data-s="0"]) .b2{stroke:light-dark(#1769d1,#5aa2ff)}#hero:not([data-s="0"]) .trk path{stroke-opacity:.95}
+#hero[data-s="2"] .trk path,#hero[data-s="3"] .trk path{stroke-opacity:.2}.one{stroke:light-dark(#d11f3a,#ff5a70);stroke-width:7;opacity:0;transition:opacity .4s .9s}#hero[data-s="2"] .one,#hero[data-s="3"] .one{opacity:1}
+.scr>div{position:absolute;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 26px #0003;padding:12px 16px;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .4s}.scr p{margin:0}
+.cnt{left:4%;bottom:5%;display:flex;gap:18px;color:var(--dim)}.cnt b{font:800 30px/1 "Sofia Sans Condensed",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.bks{left:4%;right:4%;bottom:5%}.bks p{display:grid;grid-template-columns:auto 5.4em 1fr auto;align-items:center;gap:8px;padding:3px 0;white-space:nowrap}.bks b{height:9px;border-radius:5px;width:0;transition:width .9s .3s}.bks s{margin:0}.bks p:nth-child(1)>:is(s,b){background:#d11f3a}.bks p:nth-child(2)>:is(s,b){background:#f08000}.bks p:nth-child(3)>:is(s,b){background:#1769d1}#hero[data-s="1"] .bks b{width:var(--w)}
+.pop{left:4%;bottom:5%;max-width:72%}.pop p{padding:6px 0 0;text-decoration:underline;text-decoration-color:var(--hot);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act{left:9%;right:9%;top:50%;padding:18px 20px!important}.act strong{display:block;font:800 25px/1.1 "Sofia Sans Condensed",system-ui,sans-serif;margin:3px 0 4px}.act small{color:var(--dim)}.ppl{display:flex;align-items:center;gap:0;margin:12px 0}.ppl i{width:30px;height:30px;border-radius:50%;background:#1769d1;color:#fff;font-style:normal;font-weight:600;display:grid;place-items:center;margin-right:-6px;border:2px solid var(--bg)}.ppl i:nth-child(2){background:#148f4c}.ppl i:nth-child(3){background:#8a3fd1}.ppl span{margin-left:14px;color:var(--dim)}.act u{display:inline-block;text-decoration:none;font-weight:600;border:1px solid var(--ink);border-radius:18px;padding:6px 14px}
+#hero[data-s="0"] .cnt,#hero[data-s="1"] .bks,#hero[data-s="2"] .pop{opacity:1;transform:none}#hero[data-s="2"] .pop{transition-delay:1.3s}.act{transform:translateY(-40%)!important}#hero[data-s="3"] .act{opacity:1;transform:translateY(-50%)!important;transition-delay:.35s}
+.scr .hand{position:absolute;width:30px;height:37px;left:86%;top:92%;opacity:0;transition:left .9s,top .9s,opacity .3s;filter:drop-shadow(0 2px 3px #0006)}.hand path{fill:#111;stroke:#fff;stroke-width:2}#hero[data-s="2"] .hand{left:var(--x);top:var(--y);opacity:1}#hero[data-s="3"] .hand{left:var(--gx);top:var(--gy);opacity:1;transition-delay:1.4s}
+#why{display:grid;gap:2px;margin-top:10px}#why button{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:none;padding:9px 12px;min-height:44px;font-weight:400;color:var(--dim)}#why b{display:block;font-size:17px;color:var(--ink)}#why [aria-pressed=true]{background:var(--land);box-shadow:inset 4px 0 var(--hot)}#hero .note{padding:6px 12px 0}
+@media(min-width:960px){#start{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-areas:"a h" "b h";grid-template-rows:auto 1fr;column-gap:56px;align-items:start}.ia{grid-area:a}.ib{grid-area:b}#hero{grid-area:h;margin:0}#why{grid-template-columns:1fr 1fr}}
 #how{display:block;width:min(340px,100%);height:auto;border:1px solid var(--line);border-radius:14px;margin:4px 0 6px}#how+.note{margin-bottom:14px}
 #msg{width:100%;font:15px/1.45 "Sofia Sans",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#copy{margin:8px 0 14px}#start details ol{margin:0 0 12px}
 #start small,.note{color:var(--dim);font-size:14px}
@@ -38,8 +52,24 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 <div class="brand"><b>dekotyv</b> <span>де котив?</span></div>
 <header><h1 id="ttl">Теплова карта твоїх велопоїздок</h1><p id="sum" aria-live="polite"></p></header>
 <div id="start">
+<div class="ia">
 <p>Покаже, де ти їздиш найчастіше, скільки накатано за рік і на якому велосипеді. Потрібен архів твоїх даних зі Strava.</p>
 <label class="pick">Вибрати архів<input type="file" id="file" multiple accept=".zip,.fit,.gpx,.tcx,.gz,application/zip,application/gzip"></label>
+</div>
+<figure id="hero" data-s="0">
+<div class="scr" aria-hidden="true"><svg viewBox="0 0 520 420" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="cnt"><p><b class="n1">214</b> поїздок</p><p><b class="n2">8 650</b> км</p></div>
+<div class="bks"><p><s></s>МТБ<b style="--w:52%"></b>3 420 км</p><p><s></s>Гравійник<b style="--w:47%"></b>3 080 км</p><p><s></s>Шосер<b style="--w:33%"></b>2 150 км</p></div>
+<div class="pop"><strong>3 поїздки тут</strong><p class="r1">14.09 · 62 км Ранок біля річки ↗</p><p>02.08 · 48 км По каву в ліс ↗</p><p>21.06 · 87 км Перша вісімдесятка ↗</p></div>
+<div class="act"><small>strava.com</small><strong>Ранок біля річки</strong><p>14 вересня · 62 км · 480 м набору</p><div class="ppl"><i>О</i><i>Т</i><i>М</i><span>ще троє їхали поруч</span></div><u>Export GPX</u></div>
+<svg class="hand" viewBox="0 0 26 32"><path d="M2 2v23l6-5 4 9 4-2-4-9h8z"/></svg></div>
+<div id="why">
+<button><b>Усі поїздки разом</b><span>Скільки накатав за рік чи за весь час. Платна підписка Strava не потрібна.</span></button>
+<button><b>Який велосипед де їздив</b><span>Свій колір і свої кілометри для кожного.</span></button>
+<button><b>Карта, яку можна натиснути</b><span>Торкнись лінії, і побачиш, які поїздки тут проходили.</span></button>
+<button><b>Один крок до поїздки у Strava</b><span>Згадай, що це був за день і з ким, або завантаж GPX.</span></button>
+</div><figcaption class="note">Приклад із вигаданими поїздками.</figcaption></figure>
+<div class="ib">
 <ol>
 <li>Відкрий <a href="https://www.strava.com/account">strava.com</a> у браузері та увійди. У застосунку Strava цього пункту немає.</li>
 <li>Settings → My Account → «Download your account» → Get Started → Request download.</li>
@@ -59,7 +89,7 @@ Could you send me a link that works, or let me request a new one sooner? If you'
 <button class="plain" id="copy" type="button">Скопіювати текст</button></details>
 <details><summary>Спробувати одразу, без архіву</summary><p>Відкрий свою поїздку на strava.com, у меню ⋯ вибери Export Original. Зроби так із кількома поїздками й вибери всі файли разом кнопкою «Вибрати архів». Велосипедів, набору висоти й посилань на Strava у такій карті не буде, вони є лише в архіві.</p></details>
 <small>Архів читається просто у твоєму браузері й нікуди не надсилається. Готова карта лишається в цьому браузері, доки її не видалиш.</small>
-</div>
+</div></div>
 <div id="prog" hidden role="status"><span></span><progress max="1" value="0"></progress></div>
 <div id="err" role="alert" hidden></div>
 <style>#period{gap:6px;flex-wrap:wrap}#period button{flex:0 1 auto;padding:0 min(14px,2.6vw);font-size:clamp(14px,3.8vw,15px)}#period i{display:none}@media(max-width:560px){#period i{display:block;flex:0 0 100%;height:0;margin-top:-6px}}#pl span{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -381,6 +411,27 @@ const save=()=>db('readwrite',s=>s.put({from,to,known,brand,auto,rides:ALL.map(t
 for(const b of document.querySelectorAll('.wipe')){let t;const calm=()=>{clearTimeout(t);b.classList.remove('sure');b.textContent='Видалити всі мої дані'};b.onclick=()=>{if(b.classList.contains('sure')){calm();wipe()}else{b.classList.add('sure');b.textContent='Точно видалити?';t=setTimeout(calm,4000)}}}
 async function wipe(){await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=true;drop('');for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)}
 db('readonly',s=>s.get('all')).then(v=>{if(!v||rows.length||!v.rides?.length)return;ALL=v.rides;known=v.known||[];brand=v.brand||{};auto=v.auto||new Map;from=v.from;to=v.to;ALL.forEach(t=>use(t,true));rides=ALL.filter(t=>inside(t.y));show(true)});
+}
+// The animated example on the start screen. Everything in it is invented.
+{
+const box=document.getElementById('hero'),svg=box.querySelector('svg'),tabs=[...box.querySelectorAll('#why button')],still=matchMedia('(prefers-reduced-motion:reduce)');
+let seed=11;const R=()=>(seed=seed*16807%2147483647)/2147483647,W=520,H=420,N=11,M=9;
+// a slightly bent street grid; rides walk along it from one home corner, mostly by the same few streets
+const P=[];for(let y=0;y<M;y++)for(let x=0;x<N;x++)P.push([-22+x*56+(R()-.5)*20+y*4,-24+y*58+(R()-.5)*20-x*2]);
+const at=(x,y)=>P[y*N+x],use={},K=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+const walk=(n,ang)=>{let x=4,y=5,o=[[x,y]],px=9,py=9;for(let i=0;i<n;i++){const D=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>x+a>=1&&x+a<N-1&&y+b>=1&&y+b<M-1&&!(x+a==px&&y+b==py)).map(([a,b])=>{const k=K(y*N+x,(y+b)*N+x+a);return[a,b,(use[k]||0)*.1+R()*2+(a*Math.cos(ang)+b*Math.sin(ang))*1.5]}).sort((a,b)=>b[2]-a[2])[0];px=x;py=y;use[K(y*N+x,(y+D[1])*N+x+D[0])]=(use[K(y*N+x,(y+D[1])*N+x+D[0])]||0)+1;x+=D[0];y+=D[1];o.push([x,y])}return o};
+const path=o=>{const q=o.map(([x,y])=>at(x,y));let d=`M${q[0].map(v=>v.toFixed(1))}`;for(let i=1;i<q.length-1;i++){const a=q[i],b=q[i+1],p=q[i-1],t=(m,n)=>{const l=Math.hypot(n[0]-m[0],n[1]-m[1]);return[m[0]+(n[0]-m[0])*9/l,m[1]+(n[1]-m[1])*9/l].map(v=>v.toFixed(1))};d+=`L${t(a,p)}Q${a.map(v=>v.toFixed(1))} ${t(a,b)}`}return d+`L${q[q.length-1].map(v=>v.toFixed(1))}`};
+let st='';for(let y=0;y<M;y++)st+=`<path d="${path([...Array(N)].map((_,x)=>[x,y]))}"/>`;for(let x=0;x<N;x++)st+=`<path d="${path([...Array(M)].map((_,y)=>[x,y]))}"/>`;
+const T=[...Array(30)].map((_,i)=>[path(walk(5+R()*8|0,i*2.4)),i%3]);
+const pick=[[4,5],[4,4],[5,4],[5,3],[6,3],[7,3],[7,2],[8,2],[9,2]],hit=at(7,3);
+svg.innerHTML=`<path class="riv" d="M330 -20C300 70 400 130 372 220S470 340 440 450"/><g class="str">${st}</g><g class="trk">${T.map(([d,b],i)=>`<path class="b${b}" pathLength="1" style="--d:${(i*.05).toFixed(2)}s" d="${d}"/>`).join('')}</g><path class="one" d="${path(pick)}"/>`;
+const hand=box.querySelector('.hand'),pop=box.querySelector('.pop');hand.style.setProperty('--x',hit[0]/W*100+'%');hand.style.setProperty('--y',hit[1]/H*100+'%');
+const num=(e,to,ms)=>{const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/ms),v=to*(1-(1-k)**3);e.textContent=Math.round(v).toLocaleString('uk-UA');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+let s=-1,timer,held=false;const LONG=[5200,4600,4600,5600];
+const go=i=>{const again=i==0&&s!=0;s=i;box.dataset.s=i;const S=box.querySelector('.scr').getBoundingClientRect(),g=box.querySelector('.act u').getBoundingClientRect();if(S.width){hand.style.setProperty('--gx',g.left-S.left+g.width*.62+'px');hand.style.setProperty('--gy',S.height/2+(g.top+g.height*.55-box.querySelector('.act').getBoundingClientRect().top)-box.querySelector('.act').offsetHeight/2+'px')}tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k==i));if(again&&!still.matches){svg.classList.remove('draw');void svg.getBoundingClientRect();svg.classList.add('draw');num(box.querySelector('.n1'),214,2200);num(box.querySelector('.n2'),8650,2200)}};
+const next=()=>{clearTimeout(timer);if(still.matches||held)return;timer=setTimeout(()=>{if(box.offsetParent&&!document.hidden)go((s+1)%4);next()},LONG[s])};
+tabs.forEach((b,i)=>b.onclick=()=>{held=true;clearTimeout(timer);go(i);timer=setTimeout(()=>{held=false;next()},9000)});
+go(still.matches?2:0);next();
 }
 </script>
 </body></html>

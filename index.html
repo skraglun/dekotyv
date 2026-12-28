@@ -63,13 +63,14 @@ Could you send me a link that works, or let me request a new one sooner? If you'
 <div id="prog" hidden role="status"><span></span><progress max="1" value="0"></progress></div>
 <div id="err" role="alert" hidden></div>
 <style>#period{gap:6px;flex-wrap:wrap}#period button{flex:0 1 auto;padding:0 min(14px,2.6vw);font-size:clamp(14px,3.8vw,15px)}#period i{display:none}@media(max-width:560px){#period i{display:block;flex:0 0 100%;height:0;margin-top:-6px}}#pl span{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wipe.sure{background:var(--hot)!important;border-color:var(--hot)!important;color:var(--on)}
 .dd{display:inline-flex;align-items:center;gap:8px}.dd::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.dd[aria-expanded=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)}.dd[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
 .drop{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s,visibility .25s}.drop>div{overflow:hidden;min-height:0}.drop.open{grid-template-rows:1fr;visibility:visible}
 #places{flex-wrap:wrap}#places small{font-weight:400;font-size:13px;opacity:.75;margin-left:6px}
 #set{padding:4px 16px 14px;margin:0 0 12px;border-block:1px solid var(--line)}.fld{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}.fld>span{font-weight:600;min-width:92px}select{font:600 16px "Sofia Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
 #cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:2px 20px;padding-bottom:6px}#cols label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#cols input{width:38px;height:30px;flex:none;padding:0;border:0;background:none;cursor:pointer}#cols .note{margin-left:auto;text-align:right}
 s{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px var(--bg)}</style>
-<nav class="chips" id="period" aria-label="Період" hidden><button id="py">За рік</button><button id="pa">За весь час</button><i></i><button id="pl" class="dd" aria-expanded="false" aria-controls="placesd"><span>Локації</span></button><button id="ps" class="dd" aria-expanded="false" aria-controls="setd"><span>Налаштування</span></button></nav>
+<nav class="chips" id="period" aria-label="Період" hidden><button id="py">За рік</button><button id="pa">За весь час</button><i></i><button id="pl" class="dd" aria-expanded="false" aria-controls="placesd"><span>Локації</span></button><button id="ps" class="dd" aria-expanded="false" aria-controls="setd"><span>Налаштування</span></button><button class="wipe">Видалити всі мої дані</button></nav>
 <div class="drop" id="placesd"><div><nav class="chips" id="places" aria-label="Локації"></nav></div></div>
 <div class="drop" id="setd"><div><div id="set">
 <div id="yrs" class="fld"><span>Період</span><label>з <select id="yf" aria-label="З року"></select></label><label>по <select id="yt" aria-label="По рік"></select></label></div>
@@ -107,7 +108,7 @@ section{padding:14px 16px 8px}
 <div id="res" hidden>
 <div id="leg"><span id="lg"></span><div id="ramp"><canvas width="256" height="1"></canvas></div><span>Натисни на лінію, щоб побачити поїздки й відкрити їх у Strava</span></div>
 <section><h2 id="bh">Кілометри за місяцями</h2><p class="note">т – тисяча</p><div id="mon"></div></section>
-<section id="data"><h2>Мої дані</h2><p class="note">Карта збережена лише в цьому браузері, тому лишається й після оновлення сторінки.</p><div class="row"><button class="plain" id="again">Вибрати інший архів</button><button class="plain" id="wipe">Видалити мої дані</button></div></section>
+<section id="data"><h2>Мої дані</h2><p class="note">Карта збережена лише в цьому браузері, тому лишається й після оновлення сторінки.</p><div class="row"><button class="plain" id="again">Вибрати інший архів</button><button class="plain wipe" id="wipe">Видалити всі мої дані</button></div></section>
 
 </div>
 <footer>Архів не залишає твого браузера, але сервер карт OpenFreeMap бачить, які ділянки карти ти відкриваєш. Неофіційний інструмент, не пов'язаний зі Strava.</footer>
@@ -376,7 +377,9 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 // ---------- the last map is kept in this browser only, so a reload doesn't lose it
 const db=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open('velo-heat',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>ok();q.onsuccess=()=>{try{const t=q.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>ok()}catch{ok()}}}catch{ok()}});
 const save=()=>db('readwrite',s=>s.put({from,to,known,brand,auto,rides:ALL.map(t=>({...t,hi:0,lo:0,hiH:0,loH:0}))},'all'));
-$('wipe').onclick=async()=>{await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=true;drop('');for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)};
+// Two taps: the first only asks, and the question goes away by itself.
+for(const b of document.querySelectorAll('.wipe')){let t;const calm=()=>{clearTimeout(t);b.classList.remove('sure');b.textContent='Видалити всі мої дані'};b.onclick=()=>{if(b.classList.contains('sure')){calm();wipe()}else{b.classList.add('sure');b.textContent='Точно видалити?';t=setTimeout(calm,4000)}}}
+async function wipe(){await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=true;drop('');for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)}
 db('readonly',s=>s.get('all')).then(v=>{if(!v||rows.length||!v.rides?.length)return;ALL=v.rides;known=v.known||[];brand=v.brand||{};auto=v.auto||new Map;from=v.from;to=v.to;ALL.forEach(t=>use(t,true));rides=ALL.filter(t=>inside(t.y));show(true)});
 }
 </script>

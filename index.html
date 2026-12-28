@@ -73,7 +73,7 @@ section{padding:14px 16px 8px}
 #mon button{border:0;background:none;padding:0;height:150px;display:flex;flex-direction:column;justify-content:end;font-size:13px;text-align:center;font-weight:400}
 #mon b{display:block;background:var(--hot);margin-top:3px;border-radius:2px 2px 0 0}#mon .off b{opacity:.25}#mon span{padding-top:5px}
 .opt{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;max-width:640px;cursor:pointer}.opt input{width:22px;height:22px;flex:none;accent-color:var(--hot);margin:1px 0 0}
-#types{display:flex;flex-wrap:wrap;gap:0 24px}footer{padding:8px 16px 28px;color:var(--dim);font-size:14px;max-width:75ch}
+#fixes ul{margin:0;padding:0 0 12px;list-style:none;max-height:260px;overflow:auto;font-size:15px}#fixes li{padding:5px 0}#fixes a{color:var(--ink)}#fixes span{color:var(--dim)}#types{display:flex;flex-wrap:wrap;gap:0 24px}footer{padding:8px 16px 28px;color:var(--dim);font-size:14px;max-width:75ch}
 .row{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px}
 </style>
 <div id="res" hidden>
@@ -81,6 +81,8 @@ section{padding:14px 16px 8px}
 <section><h2>Кілометри за місяцями</h2><p class="note">т – тисяча</p><div id="mon"></div></section>
 <section><h2>Що показувати</h2>
 <label class="opt"><input type="checkbox" id="hide" checked><span>Приховати початок і кінець кожної поїздки<br><span class="note">Обрізає 250–700 м з обох боків, щоб дім і робота не впадали в очі на знімку екрана. Повної анонімності не дає.</span></span></label>
+<label class="opt"><input type="checkbox" id="fix" checked><span>Прибирати збої GPS і поїздки не на велосипеді<br><span class="note">Вирізає стрибки й прямі лінії від глушіння (зокрема «польоти» в Ліму), довгі ділянки понад 60 км/год та поїздки із середньою швидкістю понад 45 км/год.</span></span></label>
+<details id="fixes" hidden><summary></summary><ul></ul></details>
 <div id="types" role="group" aria-label="Види активностей"></div>
 <div class="row"><button class="plain" id="again">Інший архів</button><button class="plain" id="wipe">Видалити мої дані з цього браузера</button></div></section>
 </div>
@@ -137,6 +139,41 @@ const Reader=(()=>{
   return body.map(r=>({id:r[0],sid:/^\d{4,}$/.test(r[0].trim())?r[0].trim():'',date:r[1],name:r[2],type:r[3],gear:(r[g]||'').trim(),file:r[f]||'',h:num(r[mv]||r[5])/3600,km:num(r[ds])/1000,up:num(r[up]),y:+(/\b(20\d\d)\b/.exec(r[1])||[])[1]||0}))}
  return{unzip,table,track}})();
 if(typeof module!='undefined')module.exports=Reader;
+// Removes what GPS jamming and car rides leave in a track. Points are [lat, lon, unix seconds | 0].
+const Clean=(()=>{
+ const dist=(a,b)=>{const k=Math.cos((a[0]+b[0])*Math.PI/360);return Math.hypot(a[0]-b[0],(a[1]-b[1])*k)*111200};
+ // Where jammed receivers in Ukraine usually "land": Lima, Peru.
+ const SPOOF=[[-12.05,-77.05,150000]],fake=p=>SPOOF.some(s=>Math.abs(p[0]-s[0])<3&&dist(p,s)<s[2]);
+ const V=25;            // m/s between two records (90 km/h): a jump, not riding
+ const CAR=62/3.6,TAIL=40/3.6,WIN=240; // 62 km/h held for 4 min: a vehicle; cut on until it drops below 40
+ const len=s=>{let d=0;for(let i=1;i<s.length;i++)d+=dist(s[i-1],s[i]);return d};
+ const step=(a,b)=>a[2]&&b[2]?b[2]-a[2]:0;
+ function pieces(p){const g=[];for(let i=1;i<p.length;i+=Math.max(1,p.length>>9))g.push(dist(p[i-1],p[i]));g.sort((a,b)=>a-b);
+  const gap=Math.max(400,12*(g[g.length>>1]||0)),S=[];let c=[],jumps=0;
+  for(const q of p){const l=c[c.length-1];if(l){const d=dist(l,q),t=step(l,q),jump=t>0?d>25&&d/t>V:d>Math.max(1000,gap);
+    if(jump||d>gap){if(jump)jumps++;S.push(c);c=[]}}c.push(q)}
+  if(c.length)S.push(c);return{S,jumps}}
+ // A frozen receiver catches up with one jump and the ride goes on; a jammed one jumps away and back.
+ // So a piece stays when the riding in it outweighs the impossible jumps needed to join it to the rest.
+ function chain(S){let K=S.filter(s=>s.length>4&&!fake(s[0]));if(K.length>1200)K=K.slice(0,1200);if(!K.length)return[];
+  const w=K.map(s=>Math.max(1,len(s))),best=w.slice(),from=K.map(()=>-1);
+  for(let i=0;i<K.length;i++)for(let j=0;j<i;j++){const a=K[j][K[j].length-1],b=K[i][0],d=dist(a,b),timed=a[2]&&b[2],over=Math.max(0,timed?d-80-30*Math.max(0,b[2]-a[2]):d-300000),v=best[j]+w[i]-1.2*over;if(v>best[i]){best[i]=v;from[i]=j}}
+  let i=best.indexOf(Math.max(...best));const o=[];for(;i>=0;i=from[i])o.unshift(K[i]);
+  // Beside a jump, ten minutes of crawling is a drifting receiver or a stop: nothing to draw.
+  return o.filter((s,i)=>{const t=step(s[0],s[s.length-1]),far=(a,b)=>a&&b&&dist(a[a.length-1],b[0])>400;return!(t>600&&len(s)/t<.5&&(far(o[i-1],s)||far(s,o[i+1])))})}
+ function vehicles(s){const n=s.length;if(n<20||!s[0][2]||!s[n-1][2])return{keep:[s],m:0,t:0};const D=[0];for(let i=1;i<n;i++)D.push(D[i-1]+dist(s[i-1],s[i]));const car=new Uint8Array(n);let any=false;
+  for(let i=0,j=0;i<n;i++){while(s[i][2]-s[j][2]>WIN)j++;const t=s[i][2]-s[j][2],d=D[i]-D[j];if(t>WIN*.8&&d/t>CAR){any=true;for(let k=j;k<=i;k++)car[k]=1}}
+  if(!any)return{keep:[s],m:0,t:0};
+  const fast=(a,b)=>{a=Math.max(0,a);b=Math.min(n-1,b);const t=s[b][2]-s[a][2];return t>0&&(D[b]-D[a])/t>TAIL},around=i=>{let a=i,b=i;while(a>0&&s[i][2]-s[a][2]<30)a--;while(b<n-1&&s[b][2]-s[i][2]<30)b++;return fast(a,b)};
+  for(let i=1;i<n;i++)if(car[i-1]&&!car[i]&&around(i))car[i]=1;for(let i=n-2;i>=0;i--)if(car[i+1]&&!car[i]&&around(i))car[i]=1;
+  const keep=[];let c=[],m=0,t=0;for(let i=0;i<n;i++){if(car[i]){if(i&&car[i-1]){m+=D[i]-D[i-1];t+=s[i][2]-s[i-1][2]}if(c.length)keep.push(c);c=[]}else c.push(s[i])}if(c.length)keep.push(c);
+  return{keep:keep.filter(c=>c.length>4),m,t}}
+ // why: 'gps' (jumps cut), 'fake' (wholly elsewhere), 'car' (vehicle part cut)
+ function track(p){if(!p.length)return{S:[],why:[],m:0,t:0};const{S,jumps}=pieces(p),K=chain(S),why=[];const total=S.reduce((n,s)=>n+s.length,0),kept=K.reduce((n,s)=>n+s.length,0);
+  if(!K.length&&S.some(s=>fake(s[0])))why.push('fake');else if(jumps&&(total-kept>0||jumps>1))why.push('gps');
+  let m=0,t=0;const o=[];for(const s of K){const v=vehicles(s);m+=v.m;t+=v.t;o.push(...v.keep)}if(m)why.push('car');return{S:o,why,m,t}}
+ return{track,len,dist,fake}})();
+if(typeof module!='undefined')module.exports=Clean;
 </script>
 <script>
 {
@@ -185,16 +222,23 @@ world={places:PLACES.map(([a,o,n,pop])=>({a,o,n,pop}))};const worldReady=Promise
 // ---------- tracks
 const dist=(a,b)=>{const k=Math.cos((a[0]+b[0])*Math.PI/360);return Math.hypot(a[0]-b[0],(a[1]-b[1])*k)*111200};
 const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%1000)/1000};
-// Split where GPS jumps, then keep the pieces near where most of the ride happened.
-function clean(p){const S=[];let c=[];for(const q of p){const l=c[c.length-1];if(l){const d=dist(l,q),t=q[2]&&l[2]?q[2]-l[2]:0;if(d<6)continue;if(d>400&&(!t||d/t>30)||d>8000){S.push(c);c=[]}}c.push(q)}if(c.length)S.push(c);
- const big=S.reduce((a,b)=>b.length>a.length?b:a,[]);if(!big.length)return[];const m=big[big.length>>1];return S.filter(s=>s.length>4&&dist(s[0],m)<400000)}
 function thin(s,m){const o=[s[0]];for(const q of s)if(dist(o[o.length-1],q)>=m)o.push(q);if(o[o.length-1]!=s[s.length-1])o.push(s[s.length-1]);return o}
 const flat=S=>S.map(s=>{const f=new Float64Array(s.length*2);s.forEach((q,i)=>{f[2*i]=MX(q[1]);f[2*i+1]=MY(q[0])});return f});
 function crop(S,id){if(!S.length)return S;const a=S[0][0],z=S[S.length-1].at(-1),ra=250+450*seed(id+'a'),rz=250+450*seed(id+'z');S=S.map(s=>s.slice());
  while(S.length){if(!S[0].length){S.shift();continue}if(dist(S[0][0],a)<ra)S[0].shift();else break}
  while(S.length){const l=S[S.length-1];if(!l.length){S.pop();continue}if(dist(l.at(-1),z)<rz)l.pop();else break}
  return S.filter(s=>s.length>1)}
-const build=(t,S)=>{const lo=S.map(s=>thin(s,70));t.hi=flat(S);t.lo=flat(lo);t.hiH=flat(crop(S,t.id));t.loH=flat(crop(lo,t.id));t.b=S.length?box(t.hi):null;return t};
+const shape=(S,id)=>{const lo=S.map(s=>thin(s,70)),hi=flat(S);return{hi,lo:flat(lo),hiH:flat(crop(S,id)),loH:flat(crop(lo,id)),b:S.length?box(hi):null}};
+// A = as shown with repairs on, B = as recorded; B is kept only for rides that were repaired.
+function build(t,p){const slim=s=>{const o=[];for(const q of s)if(!o.length||dist(o[o.length-1],q)>=6)o.push(q);return o},r=Clean.track(p);let S=r.S.map(slim).filter(s=>s.length>1),why=r.why.slice(),km=t.km,h=t.h;
+ const own=r.S.reduce((a,s)=>a+Clean.len(s),0)/1000;if(r.m){km=Math.max(0,km-r.m/1000);h=Math.max(0,h-r.t/3600)}
+ if(why.includes('gps')&&km>own*3+10)km=own;
+ if(h>.05&&km>2&&km/h>45){if(own>0&&own/h<=45&&why.includes('gps'))km=own;else{why=['speed'];S=[];km=0;h=0}}
+ t.A={...shape(S,t.id),km,h,up:why[0]=='speed'?0:t.up};t.why=why;if(why.length)t.B={...shape(p.length?[slim(p)]:[],t.id),km:t.km,h:t.h,up:t.up};return t}
+// A lone ride far from the ones just before and after it: the receiver was there, the rider wasn't.
+function strays(R){const L=R.filter(t=>t.s&&t.A&&t.A.b).sort((a,b)=>a.s-b.s),c=t=>[lat((t.A.b[1]+t.A.b[3])/2),lng((t.A.b[0]+t.A.b[2])/2)];
+ for(let i=1;i<L.length-1;i++){const a=c(L[i-1]),x=c(L[i]),b=c(L[i+1]);if(L[i+1].s-L[i-1].s<72*36e5&&dist(a,b)<3e5&&dist(a,x)>15e5&&dist(x,b)>15e5){const t=L[i],{km,h,up}=t.A;t.B=t.B||t.A;t.A={hi:[],lo:[],hiH:[],loH:[],b:null,km,h,up};t.why=['fake'];L.splice(i--,1)}}}
+const use=(t,on)=>{if(t.A)Object.assign(t,on||!t.B?t.A:t.B);return t};
 
 // ---------- reading files
 let zip=null,rows=[],cache={},year=0,rides=[],month=-1,bikes=[],bike=0,types=new Set,job=0;
@@ -220,15 +264,17 @@ async function load(y){const me=++job,ys=years();if(!ys.includes(y))y=ys[0];year
   const t={id:String(r.id),sid:r.sid||'',s:0,n:r.name,g:r.gear,km:r.km,h:r.h,up:r.up,m:-1,d:'',hi:[],lo:[],hiH:[],loH:[],b:null};let tr=[];
   if(r.file){try{const b=await zip.get(r.file);if(b)tr=await Reader.track(r.file,b);else bad++}catch{bad++}}
   const s=(tr.find(p=>p[2])||[])[2],d=s?new Date(s*1000):new Date(r.date+' UTC');if(!isNaN(d)){t.s=+d;t.m=d.getMonth();t.d=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}
-  cache[r.id]=build(t,clean(tr))}
- if(me!=job)return;prog('');rides=list.map(r=>cache[r.id]);fail(bad?`${bad} ${plural(bad,'трек','треки','треків')} не вдалося прочитати. У цифрах вони враховані.`:'');show(true);save()}
+  cache[r.id]=build(t,tr)}
+ if(me!=job)return;prog('');rides=list.map(r=>cache[r.id]);strays(rides);rides.forEach(t=>use(t,$('fix').checked));fail(bad?`${bad} ${plural(bad,'трек','треки','треків')} не вдалося прочитати. У цифрах вони враховані.`:'');show(true);save()}
 
 // ---------- view
 let PL=[];
 function show(fit){$('start').hidden=true;$('res').hidden=false;$('ttl').textContent=year?`Мої велопоїздки ${year}`:'Мої велопоїздки';
  const ys=years().filter(Boolean);chip($('years'),ys.length>1?ys.map(String):[],i=>load(ys[i]));press($('years'),ys.indexOf(year));
  const g={};rides.forEach(r=>g[r.g]=(g[r.g]||0)+1);const names=Object.keys(g).filter(Boolean).sort((a,b)=>g[b]-g[a]);bikes=['Усі',...names,...(names.length&&g['']?['Не вказано']:[])];if(bike>=bikes.length)bike=0;chip($('bike'),bikes.length>1?bikes:[],i=>{bike=i;upd()});
- areas();if(fit&&PL.length)go(0);upd()}
+ report();areas();if(fit&&PL.length)go(0);upd()}
+function report(){const W={gps:'вирізано стрибки GPS',car:'вирізано ділянку на авто чи потязі',fake:'GPS показав інше місце, на карті немає',speed:'середня швидкість не велосипедна, прибрано'},L=rides.filter(t=>t.why&&t.why.length).sort((a,b)=>(b.s||0)-(a.s||0)),D=$('fixes');D.hidden=!L.length;if(!L.length)return;
+ D.firstElementChild.textContent=`Виправлено треків: ${L.length}`;D.lastElementChild.replaceChildren(...L.map(t=>{const li=document.createElement('li'),s=document.createElement('span'),n=t.n||'Без назви';s.textContent=' – '+t.why.map(w=>W[w]).join(', ');if(t.sid){const a=document.createElement('a');a.href='https://www.strava.com/activities/'+t.sid;a.target='_blank';a.rel='noopener';a.textContent=n;li.append(t.d?t.d+' ':'',a,s)}else li.append((t.d?t.d+' ':'')+n,s);return li}))}
 function areas(){const C=[];for(const r of rides){if(!r.b)continue;const q=r.hi[r.hi.length>>1],p=[lat(q[1]),lng(q[0])];let c=C.find(c=>dist(c.p,p)<70000);if(!c)C.push(c={p,r:[]});c.r.push(r)}
  PL=C.sort((a,b)=>b.r.length-a.r.length).slice(0,6).map(c=>{const X=[],Y=[];for(const r of c.r)for(const q of r.lo)for(let i=0;i<q.length;i+=8){X.push(q[i]);Y.push(q[i+1])}X.sort((a,b)=>a-b);Y.sort((a,b)=>a-b);const e=c.r.length>5?.08:0,at=(A,f)=>A[Math.min(A.length-1,Math.floor(f*A.length))];
   let n='';if(world){let best=0;for(const p of world.places){const d=dist([p.a,p.o],[lat(at(Y,.5)),lng(at(X,.5))]);if(d<60000){const s=p.pop/(1+(d/15000)**2);if(s>best){best=s;n=p.n}}}}
@@ -249,6 +295,7 @@ map.on('click',e=>{const k=2**map.getZoom(),x=MX(e.latlng.lng),y=MY(e.latlng.lat
  if(!hit.length)return;const d=document.createElement('div'),h=document.createElement('strong'),ul=document.createElement('ul');h.textContent=`${hit.length} ${plural(hit.length,'поїздка','поїздки','поїздок')} тут`;
  hit.slice(0,200).forEach(t=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=(t.d?t.d+' · ':'')+t.km.toLocaleString('uk-UA',{maximumFractionDigits:1})+' км ';const nm=t.n||'Без назви';if(t.sid){const a=document.createElement('a');a.href='https://www.strava.com/activities/'+t.sid;a.target='_blank';a.rel='noopener';a.title='Відкрити у Strava';a.append(s,nm,' ↗');li.append(a)}else li.append(s,nm);ul.append(li)});
  if(hit.length>200){const li=document.createElement('li');li.textContent='…і ще '+(hit.length-200);ul.append(li)}d.append(h,ul);if(hit.some(t=>t.sid)){const p=document.createElement('p');p.className='note';p.textContent='Натисни на поїздку, щоб відкрити її у Strava. GPX там у меню ⋯ → Export GPX.';d.append(p)}L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(d).openOn(map)});
+$('fix').onchange=()=>{rides.forEach(t=>use(t,$('fix').checked));areas();upd()};
 $('hide').onchange=()=>{map.closePopup();heat.draw()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
 $('again').onclick=()=>$('file').click();
@@ -258,7 +305,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 const db=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open('velo-heat',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>ok();q.onsuccess=()=>{try{const t=q.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>ok()}catch{ok()}}}catch{ok()}});
 const save=()=>db('readwrite',s=>s.put({year,rides},'last'));
 $('wipe').onclick=async()=>{await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];for(const i of['years','places','bike','types'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)};
-db('readonly',s=>s.get('last')).then(v=>{if(!v||rows.length||!v.rides?.length)return;rides=v.rides;year=v.year;show(true)});
+db('readonly',s=>s.get('last')).then(v=>{if(!v||rows.length||!v.rides?.length)return;rides=v.rides;year=v.year;rides.forEach(t=>use(t,true));show(true)});
 }
 </script>
 </body></html>

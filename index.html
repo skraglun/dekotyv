@@ -204,9 +204,9 @@ const Clean=(()=>{
  const len=s=>{let d=0;for(let i=1;i<s.length;i++)d+=dist(s[i-1],s[i]);return d};
  const step=(a,b)=>a[2]&&b[2]?b[2]-a[2]:0;
  function pieces(p){const g=[];for(let i=1;i<p.length;i+=Math.max(1,p.length>>9))g.push(dist(p[i-1],p[i]));g.sort((a,b)=>a-b);
-  const gap=Math.max(400,12*(g[g.length>>1]||0)),S=[];let c=[],jumps=0;
-  for(const q of p){const l=c[c.length-1];if(l){const d=dist(l,q),t=step(l,q),jump=t>0?d>25&&d/t>V:d>Math.max(1000,gap);
-    if(jump||d>gap){if(jump)jumps++;S.push(c);c=[]}}c.push(q)}
+  const mid=g[g.length>>1]||0,gap=Math.max(400,12*mid),S=[];let c=[],jumps=0;
+  for(const q of p){const l=c[c.length-1];if(l){const d=dist(l,q),t=step(l,q),jump=t>0?d>25&&d/t>V:d>(l[2]&&q[2]?400:Math.max(1500,40*mid));
+    if(jump||(t>0&&d>gap)){if(jump)jumps++;S.push(c);c=[]}}c.push(q)}
   if(c.length)S.push(c);return{S,jumps}}
  // A frozen receiver catches up with one jump and the ride goes on; a jammed one jumps away and back.
  // So a piece stays when the riding in it outweighs the impossible jumps needed to join it to the rest.
@@ -334,7 +334,7 @@ async function open(files){fail('');prog('Відкриваю…',0);
    const root=n.slice(0,-'activities.csv'.length);try{T=Reader.table(new TextDecoder().decode(await Z.get(n)))}catch{throw'Не вдалося розібрати список активностей у цьому архіві.'}
    Z0=Z;zip={get:f=>Z.get(root+f)};rows=T}
   else{const by=new Map(files.map(f=>[f.name,f]));zip={get:f=>by.get(f).arrayBuffer()};rows=[];
-   for(const f of files){let tr=[];try{tr=await Reader.track(f.name,await f.arrayBuffer())}catch{}if(!tr.length)continue;let m=0,h=0;for(let i=1;i<tr.length;i++){const d=dist(tr[i-1],tr[i]),t=tr[i][2]-tr[i-1][2];if(t>0&&d/t<30){m+=d;if(d/t>.6)h+=t}}
+   for(const f of files){let tr=[];try{tr=await Reader.track(f.name,await f.arrayBuffer())}catch{}if(!tr.length)continue;let m=0,h=0;for(let i=1;i<tr.length;i++){const d=dist(tr[i-1],tr[i]),t=tr[i][2]-tr[i-1][2];if(t>0?d/t<30:!tr[i][2]&&d<5000){m+=d;if(t>0&&d/t>.6)h+=t}}
     rows.push({id:f.name,date:'',name:f.name.replace(/\.(fit|gpx|tcx)(\.gz)?$/i,''),type:'Ride',gear:'',file:f.name,h:h/3600,km:m/1000,up:0,y:tr[0][2]?new Date(tr[0][2]*1000).getFullYear():0})}
    if(!rows.length)throw'У цих файлах немає треків. Підходять FIT, GPX, TCX або zip-архів зі Strava.'}
   cache={};month=-1;bike=0;const all=new Set(rows.map(r=>r.type));types=new Set([...all].filter(t=>RIDE.test(t)));if(!types.size)types=all;
@@ -361,9 +361,9 @@ let PL=[];
 const drop=k=>{for(const[b,d]of[['ps','setd'],['pl','placesd']]){$(b).setAttribute('aria-expanded',b==k);$(d).classList.toggle('open',b==k)}};
 const where=i=>{press($('places'),i);$('pl').firstChild.textContent=i>=0&&PL[i]?'Локація: '+PL[i].n:'Локації'};
 const span=()=>from&&from==to?String(from):from?`${from}–${to}`:'';
-function period(){const ys=years().filter(Boolean),hi=ys[0],lo=ys[ys.length-1],one=from==hi&&to==hi,all=from==lo&&to==hi&&!one;$('period').hidden=!hi;$('py').setAttribute('aria-pressed',one);$('pa').setAttribute('aria-pressed',all);$('pa').hidden=ys.length<2;
- $('py').title=hi+' рік';$('ps').firstChild.textContent='Налаштування'+(one||all?'':' · '+span());for(const[i,v]of[['yf',from],['yt',to]]){const e=$(i);e.replaceChildren(...ys.slice().reverse().map(y=>new Option(y,y)));e.value=v}$('yrs').hidden=ys.length<2}
-function show(fit){$('start').hidden=true;$('res').hidden=false;$('ttl').textContent='Мої велопоїздки '+span();month=-1;period();
+function period(){const ys=years().filter(Boolean),hi=ys[0],lo=ys[ys.length-1],one=from==hi&&to==hi,all=from==lo&&to==hi&&!one;$('period').hidden=false;$('py').hidden=!hi;$('py').setAttribute('aria-pressed',one);$('pa').setAttribute('aria-pressed',all);$('pa').hidden=ys.length<2;
+ $('py').title=hi+' рік';$('ps').firstChild.textContent='Налаштування'+(one||all||!hi?'':' · '+span());for(const[i,v]of[['yf',from],['yt',to]]){const e=$(i);e.replaceChildren(...ys.slice().reverse().map(y=>new Option(y,y)));e.value=v}$('yrs').hidden=ys.length<2}
+function show(fit){$('start').hidden=true;$('res').hidden=false;$('ttl').textContent='Мої велопоїздки '+span();$('bh').parentElement.hidden=!rides.some(r=>r.m>=0||r.y);month=-1;period();
  const g={};rides.forEach(r=>g[r.g]=(g[r.g]||0)+1);const names=Object.keys(g).filter(Boolean).sort((a,b)=>g[b]-g[a]);bikes=['Усі',...names,...(names.length&&g['']?['Не вказано']:[])];if(bike>=bikes.length||fit)bike=0;if(rows.length)paint(rows.filter(r=>types.has(r.type)).map(r=>({g:r.gear,k:r.type})));else if(!auto.size)paint(ALL);garage();
  report();areas();if(fit&&PL.length)go(0);upd()}
 const key=i=>i==bikes.length-1&&bikes[i]=='Не вказано'&&!rides.some(r=>r.g=='Не вказано')?'':bikes[i];

@@ -28,6 +28,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 #start{padding:0 16px 20px;max-width:760px}#start ol{padding-left:22px;margin:14px 0}#start li{padding:4px 0}
 .pick{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--hot);color:var(--on);font-weight:600;font-size:17px;cursor:pointer;margin-top:14px}
 .pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:14px}summary{cursor:pointer;font-weight:600;padding:11px 0}details p{padding:0 0 12px}
 #start small,.note{color:var(--dim);font-size:14px}
 #prog{padding:0 16px 14px}progress{width:100%;max-width:420px;height:10px;accent-color:var(--hot);display:block;margin-top:6px}
 #err{margin:0 16px 14px;padding:12px 14px;border:2px solid var(--hot);border-radius:8px;max-width:760px}
@@ -43,7 +44,9 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 <li>Лист із посиланням на архів прийде на пошту, інколи за кілька годин.</li>
 <li>Завантаж zip і вибери його тут, не розпаковуючи.</li>
 </ol>
-<small>Архів читається просто у твоєму браузері й нікуди не надсилається. Готова карта лишається в цьому браузері, доки її не видалиш. Можна вибрати й окремі файли FIT, GPX або TCX.</small>
+<details><summary>Посилання з листа Strava видає помилку</summary><p>Якщо замість завантаження відкрилася сторінка з кодом і словом Error, збій на боці Strava. Натисни кнопку в листі ще раз або замов новий архів і відкривай посилання вже з нового листа. Якщо не допомогло, напиши в підтримку Strava.</p></details>
+<details><summary>Спробувати одразу, без архіву</summary><p>Відкрий свою поїздку на strava.com, у меню ⋯ вибери Export Original. Зроби так із кількома поїздками й вибери всі файли разом кнопкою «Вибрати архів». Велосипедів, набору висоти й посилань на Strava у такій карті не буде, вони є лише в архіві.</p></details>
+<small>Архів читається просто у твоєму браузері й нікуди не надсилається. Готова карта лишається в цьому браузері, доки її не видалиш.</small>
 </div>
 <div id="prog" hidden role="status"><span></span><progress max="1" value="0"></progress></div>
 <div id="err" role="alert" hidden></div>
@@ -56,7 +59,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 #map .leaflet-control-attribution{background:var(--bg);color:var(--dim);font-size:13px}#map .leaflet-control-attribution a{color:inherit}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg)!important;color:var(--ink)!important}
 .leaflet-popup-content{font:15px/1.4 "Sofia Sans",system-ui,sans-serif;margin:14px 30px 14px 16px!important}
-.leaflet-popup-content ul{margin:6px 0 0;padding:0;list-style:none;max-height:170px;overflow:auto}.leaflet-popup-content li{padding:3px 0}.leaflet-popup-content span{color:var(--dim)}
+.leaflet-popup-content ul{margin:6px 0 0;padding:0;list-style:none;max-height:170px;overflow:auto}.leaflet-popup-content li{padding:3px 0}#map .leaflet-popup-content li a{display:block;padding:7px 0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--hot);text-underline-offset:3px}.leaflet-popup-content .note{margin:8px 0 0}.leaflet-popup-content span{color:var(--dim)}
 #leg{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:4px 16px 10px;color:var(--dim);font-size:15px}
 #ramp{position:relative;width:min(300px,100%);height:34px}#ramp canvas{width:100%;height:12px;display:block;border-radius:2px}
 #ramp i{position:absolute;top:14px;font-style:normal;font-size:13px;transform:translateX(-50%)}
@@ -74,7 +77,7 @@ section{padding:14px 16px 8px}
 .row{display:flex;flex-wrap:wrap;gap:10px;padding-top:10px}
 </style>
 <div id="res" hidden>
-<div id="leg"><span>Проїздів тим самим місцем</span><div id="ramp"><canvas width="256" height="1"></canvas></div><span>Торкнись лінії, щоб побачити поїздки</span></div>
+<div id="leg"><span>Проїздів тим самим місцем</span><div id="ramp"><canvas width="256" height="1"></canvas></div><span>Натисни на лінію, щоб побачити поїздки й відкрити їх у Strava</span></div>
 <section><h2>Кілометри за місяцями</h2><p class="note">т – тисяча</p><div id="mon"></div></section>
 <section><h2>Що показувати</h2>
 <label class="opt"><input type="checkbox" id="hide" checked><span>Приховати початок і кінець кожної поїздки<br><span class="note">Обрізає 250–700 м з обох боків, щоб дім і робота не впадали в очі на знімку екрана. Повної анонімності не дає.</span></span></label>
@@ -131,7 +134,7 @@ const Reader=(()=>{
   let f=h.indexOf('filename');if(f<0){const c={};for(const r of body)r.forEach((x,i)=>{if(/^activities\/.+\.(fit|gpx|tcx)(\.gz)?$/i.test(x))c[i]=(c[i]||0)+1});f=+(Object.entries(c).sort((a,b)=>b[1]-a[1])[0]||[-1])[0]}
   if(f<0)throw Error('table');
   const at=(n,d)=>{const i=h.lastIndexOf(n);return i<0?d:i},g=at('activity gear',f-1),mv=at('moving time',f+4),ds=at('distance',f+5),up=at('elevation gain',f+8);
-  return body.map(r=>({id:r[0],date:r[1],name:r[2],type:r[3],gear:(r[g]||'').trim(),file:r[f]||'',h:num(r[mv]||r[5])/3600,km:num(r[ds])/1000,up:num(r[up]),y:+(/\b(20\d\d)\b/.exec(r[1])||[])[1]||0}))}
+  return body.map(r=>({id:r[0],sid:/^\d{4,}$/.test(r[0].trim())?r[0].trim():'',date:r[1],name:r[2],type:r[3],gear:(r[g]||'').trim(),file:r[f]||'',h:num(r[mv]||r[5])/3600,km:num(r[ds])/1000,up:num(r[up]),y:+(/\b(20\d\d)\b/.exec(r[1])||[])[1]||0}))}
  return{unzip,table,track}})();
 if(typeof module!='undefined')module.exports=Reader;
 </script>
@@ -214,9 +217,9 @@ async function open(files){fail('');prog('Відкриваю…',0);
 const years=()=>[...new Set(rows.filter(r=>types.has(r.type)).map(r=>r.y))].sort((a,b)=>b-a);
 async function load(y){const me=++job,ys=years();if(!ys.includes(y))y=ys[0];year=y;const list=rows.filter(r=>r.y==y&&types.has(r.type));let bad=0,i=0;
  for(const r of list){if(me!=job)return;i++;if(cache[r.id])continue;prog(`Читаю треки: ${i} з ${list.length}`,i/list.length);
-  const t={id:String(r.id),n:r.name,g:r.gear,km:r.km,h:r.h,up:r.up,m:-1,d:'',hi:[],lo:[],hiH:[],loH:[],b:null};let tr=[];
+  const t={id:String(r.id),sid:r.sid||'',s:0,n:r.name,g:r.gear,km:r.km,h:r.h,up:r.up,m:-1,d:'',hi:[],lo:[],hiH:[],loH:[],b:null};let tr=[];
   if(r.file){try{const b=await zip.get(r.file);if(b)tr=await Reader.track(r.file,b);else bad++}catch{bad++}}
-  const s=(tr.find(p=>p[2])||[])[2],d=s?new Date(s*1000):new Date(r.date+' UTC');if(!isNaN(d)){t.m=d.getMonth();t.d=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}
+  const s=(tr.find(p=>p[2])||[])[2],d=s?new Date(s*1000):new Date(r.date+' UTC');if(!isNaN(d)){t.s=+d;t.m=d.getMonth();t.d=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}
   cache[r.id]=build(t,clean(tr))}
  if(me!=job)return;prog('');rides=list.map(r=>cache[r.id]);fail(bad?`${bad} ${plural(bad,'трек','треки','треків')} не вдалося прочитати. У цифрах вони враховані.`:'');show(true);save()}
 
@@ -240,11 +243,12 @@ function upd(){cur=rides.filter(r=>okB(r)&&(month<0||r.m==month));const n=cur.le
  const km=MN.map((_,i)=>rides.reduce((s,r)=>s+(okB(r)&&r.m==i?r.km:0),0)),mx=Math.max(...km,1);
  $('mon').replaceChildren(...km.map((v,i)=>{const b=document.createElement('button');b.className=month>=0&&month!=i?'off':'';b.setAttribute('aria-pressed',month==i);b.setAttribute('aria-label',`${MN[i]}: ${nf(v)} км`);b.innerHTML=`${v>=1000?(v/1000).toLocaleString('uk-UA',{maximumFractionDigits:1})+'т':nf(v)}<b style="height:${v/mx*100}px"></b><span>${MN[i]}</span>`;b.onclick=()=>{month=month==i?-1:i;upd()};return b}));
  press($('bike'),bike);map.closePopup();heat.draw()}
+for(const[e,v]of[['popupopen','hidden'],['popupclose','']])map.on(e,()=>map.zoomControl.getContainer().style.visibility=v);
 map.on('click',e=>{const k=2**map.getZoom(),x=MX(e.latlng.lng),y=MY(e.latlng.lat),R=(12/k)**2,key=$('hide').checked?'hiH':'hi',r=12/k;
- const hit=cur.filter(t=>t.b&&x>t.b[0]-r&&x<t.b[2]+r&&y>t.b[1]-r&&y<t.b[3]+r&&t[key].some(p=>{for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l)):0;if((ax+u*dx-x)**2+(ay+u*dy-y)**2<R)return true}}));
+ const hit=cur.filter(t=>t.b&&x>t.b[0]-r&&x<t.b[2]+r&&y>t.b[1]-r&&y<t.b[3]+r&&t[key].some(p=>{for(let i=2;i<p.length;i+=2){const ax=p[i-2],ay=p[i-1],dx=p[i]-ax,dy=p[i+1]-ay,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l)):0;if((ax+u*dx-x)**2+(ay+u*dy-y)**2<R)return true}})).sort((a,b)=>(b.s||0)-(a.s||0));
  if(!hit.length)return;const d=document.createElement('div'),h=document.createElement('strong'),ul=document.createElement('ul');h.textContent=`${hit.length} ${plural(hit.length,'поїздка','поїздки','поїздок')} тут`;
- hit.slice(0,30).forEach(t=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=(t.d?t.d+' · ':'')+t.km.toLocaleString('uk-UA',{maximumFractionDigits:1})+' км ';li.append(s,t.n);ul.append(li)});
- if(hit.length>30){const li=document.createElement('li');li.textContent='…і ще '+(hit.length-30);ul.append(li)}d.append(h,ul);L.popup({maxWidth:270}).setLatLng(e.latlng).setContent(d).openOn(map)});
+ hit.slice(0,200).forEach(t=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=(t.d?t.d+' · ':'')+t.km.toLocaleString('uk-UA',{maximumFractionDigits:1})+' км ';const nm=t.n||'Без назви';if(t.sid){const a=document.createElement('a');a.href='https://www.strava.com/activities/'+t.sid;a.target='_blank';a.rel='noopener';a.title='Відкрити у Strava';a.append(s,nm,' ↗');li.append(a)}else li.append(s,nm);ul.append(li)});
+ if(hit.length>200){const li=document.createElement('li');li.textContent='…і ще '+(hit.length-200);ul.append(li)}d.append(h,ul);if(hit.some(t=>t.sid)){const p=document.createElement('p');p.className='note';p.textContent='Натисни на поїздку, щоб відкрити її у Strava. GPX там у меню ⋯ → Export GPX.';d.append(p)}L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(d).openOn(map)});
 $('hide').onchange=()=>{map.closePopup();heat.draw()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
 $('again').onclick=()=>$('file').click();

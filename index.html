@@ -27,6 +27,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 .chips [aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}
 #start{padding:0 16px 20px;max-width:760px}#start ol{padding-left:22px;margin:14px 0}#start li{padding:4px 0}
 .pick{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--hot);color:var(--on);font-weight:600;font-size:17px;cursor:pointer;margin-top:14px}
+.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-left:8px}@media(hover:none){.alt{display:none}}
 .pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:14px}summary{cursor:pointer;font-weight:600;padding:11px 0}details p{padding:0 0 12px}
 #hero{margin:20px 0 8px}.scr{position:relative;aspect-ratio:52/42;border-radius:18px;overflow:hidden;background:var(--land);border:1px solid var(--line);font-size:14px}.scr>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
@@ -44,7 +45,7 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 #why{display:grid;gap:2px;margin-top:10px}#why button{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:none;padding:9px 12px;min-height:44px;font-weight:400;color:var(--dim)}#why b{display:block;font-size:17px;color:var(--ink)}#why [aria-pressed=true]{background:var(--land);box-shadow:inset 4px 0 var(--hot)}#hero .note{padding:6px 12px 0}
 @media(min-width:960px){#start{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);grid-template-areas:"a h" "b h";grid-template-rows:auto 1fr;column-gap:56px;align-items:start}.ia{grid-area:a}.ib{grid-area:b}#hero{grid-area:h;margin:0}#why{grid-template-columns:1fr 1fr}}
 #how{display:block;width:min(340px,100%);height:auto;border:1px solid var(--line);border-radius:14px;margin:4px 0 6px}#how+.note{margin-bottom:14px}
-#msg{width:100%;font:15px/1.45 "Sofia Sans",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#copy{margin:8px 0 14px}#start details ol{margin:0 0 12px}
+#msg{width:100%;font:15px/1.45 "Sofia Sans",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#copy{margin:8px 0 14px}#start details ul{margin:0 0 12px;padding-left:20px}#start details li{padding:4px 0}#start details ol{margin:0 0 12px}
 #start small,.note{color:var(--dim);font-size:14px}
 #prog{padding:0 16px 14px}progress{width:100%;max-width:420px;height:10px;accent-color:var(--hot);display:block;margin-top:6px}
 #err{margin:0 16px 14px;padding:12px 14px;border:2px solid var(--hot);border-radius:8px;max-width:760px}
@@ -53,8 +54,9 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 <header><h1 id="ttl">Теплова карта твоїх велопоїздок</h1><p id="sum" aria-live="polite"></p></header>
 <div id="start">
 <div class="ia">
-<p>Покаже, де ти їздиш найчастіше, скільки накатано за рік і на якому велосипеді. Потрібен архів твоїх даних зі Strava.</p>
+<p>Покаже, де ти їздиш найчастіше, скільки накатано за рік і на якому велосипеді. Потрібен архів твоїх даних зі Strava, Garmin, COROS чи Suunto.</p>
 <label class="pick">Вибрати архів<input type="file" id="file" multiple accept=".zip,.fit,.gpx,.tcx,.gz,application/zip,application/gzip"></label>
+<label class="pick alt">Вибрати папку<input type="file" id="dir" webkitdirectory multiple></label>
 </div>
 <figure id="hero" data-s="0">
 <div class="scr" aria-hidden="true"><svg viewBox="0 0 520 420" preserveAspectRatio="xMidYMid slice"></svg>
@@ -87,6 +89,12 @@ The link hasn't expired, so it looks like something is wrong with the link itsel
 
 Could you send me a link that works, or let me request a new one sooner? If you're a bot, please pass this on to a human. Thanks!</textarea>
 <button class="plain" id="copy" type="button">Скопіювати текст</button></details>
+<details><summary>Без Strava: Garmin, COROS, Suunto</summary>
+<ul><li><b>Garmin:</b> на garmin.com увійди в <a href="https://www.garmin.com/account/datamanagement/exportdata/">Export Your Data</a> і натисни Request Data Export. Посилання на архів прийде на пошту.</li>
+<li><b>COROS:</b> на комп'ютері відкрий COROS Training Hub → Activity List → Export Data, формат FIT.</li>
+<li><b>Suunto:</b> попроси архів своїх даних у підтримки Suunto.</li>
+<li><b>Інші:</b> скопіюй файли FIT, GPX або TCX із велокомп'ютера чи годинника в одну папку.</li></ul>
+<p>Отриманий zip вибери тут цілим, розпаковувати не треба. Папку з файлами можна вибрати на комп'ютері. Замість велосипедів кольором позначаються види поїздок, а посилань на Strava не буде.</p></details>
 <details><summary>Спробувати одразу, без архіву</summary><p>Відкрий свою поїздку на strava.com, у меню ⋯ вибери Export Original. Зроби так із кількома поїздками й вибери всі файли разом кнопкою «Вибрати архів». Велосипедів, набору висоти й посилань на Strava у такій карті не буде, вони є лише в архіві.</p></details>
 <small>Архів читається просто у твоєму браузері й нікуди не надсилається. Готова карта лишається в цьому браузері, доки її не видалиш.</small>
 </div></div>
@@ -138,6 +146,7 @@ section{padding:14px 16px 8px}
 <div id="res" hidden>
 <div id="leg"><span id="lg"></span><div id="ramp"><canvas width="256" height="1"></canvas></div><span>Натисни на лінію, щоб побачити поїздки й відкрити їх у Strava</span></div>
 <section><h2 id="bh">Кілометри за місяцями</h2><p class="note">т – тисяча</p><div id="mon"></div></section>
+<p class="note" id="nod" hidden style="padding:0 16px">У частини треків немає дати й часу, тому вони не потрапляють у роки та місяці. Так буває з маршрутами з планувальника й очищеними GPX.</p>
 <section id="data"><h2>Мої дані</h2><p class="note">Карта збережена лише в цьому браузері, тому лишається й після оновлення сторінки.</p><div class="row"><button class="plain" id="again">Вибрати інший архів</button><button class="plain wipe" id="wipe">Видалити всі мої дані</button></div></section>
 
 </div>
@@ -168,23 +177,27 @@ const Reader=(()=>{
    if(f.method==0)return b.arrayBuffer();if(f.method==8)return pipe(b,'deflate-raw');throw Error('method')}}}
  function csv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=x}else if(x=='"')q=true;else if(x==','){r.push(c);c=''}else if(x=='\n'){r.push(c);R.push(r);r=[];c=''}else if(x!='\r')c+=x}if(c||r.length){r.push(c);R.push(r)}return R}
  // ---- tracks: each returns [[lat,lon,unix seconds|0],...]
- function fit(buf){const v=new DataView(buf),o=[];let base=0;
+ function fit(buf){const v=new DataView(buf),o=[],M=o.meta={};let base=0;
   while(base+12<=v.byteLength){const hs=v.getUint8(base);if(v.getUint32(base+8,true)!=0x5449462e)break;const end=Math.min(v.byteLength,base+hs+v.getUint32(base+4,true)),defs=[];let p=base+hs,ts=0;
    while(p<end){const h=v.getUint8(p++);let L,comp=-1;
     if(h&0x80){L=h>>5&3;comp=h&31}else if(h&0x40){L=h&15;const le=!v.getUint8(p+1),num=v.getUint16(p+2,le),n=v.getUint8(p+4),F=[];p+=5;let s=0;for(let i=0;i<n;i++){const z=v.getUint8(p+1);F.push([v.getUint8(p),s,z]);s+=z;p+=3}
      if(h&0x20){const k=v.getUint8(p++);for(let i=0;i<k;i++){s+=v.getUint8(p+1);p+=3}}defs[L]={le,num,F,s};continue}else L=h&15;
-    const d=defs[L];if(!d)return o;let la=0x7fffffff,lo=0x7fffffff,t=0;
+    const d=defs[L];if(!d)return o;if(d.num==18&&p+d.s<=end)for(const[f,s,z]of d.F){const q=p+s;if(f==5)M.sport=v.getUint8(q);else if(f==6)M.sub=v.getUint8(q);else if(z==4&&(f==9||f==8)){const x=v.getUint32(q,d.le);if(x!=0xffffffff)f==9?M.km=(M.km||0)+x/1e5:M.h=(M.h||0)+x/36e5}else if(z==2&&f==22){const x=v.getUint16(q,d.le);if(x!=0xffff)M.up=(M.up||0)+x}}
+    let la=0x7fffffff,lo=0x7fffffff,t=0;
     for(const[f,s,z]of d.F){if(z!=4||p+s+4>end)continue;if(f==253)t=v.getUint32(p+s,d.le);else if(d.num==20){if(f==0)la=v.getInt32(p+s,d.le);else if(f==1)lo=v.getInt32(p+s,d.le)}}
     if(comp>=0){ts+=(comp-(ts&31)+32)&31;t=ts}else if(t&&t!=0xffffffff)ts=t;
     p+=d.s;if(d.num==20&&la!=0x7fffffff&&lo!=0x7fffffff)o.push([la*180/2**31,lo*180/2**31,ts?ts+631065600:0])}
    base=end+2}
   return o}
- function xml(t){const o=[],T=s=>{const d=Date.parse(s);return d?d/1000:0};let m;
+ function xml(t){const o=[],G=(r=>{r=r.exec(t);return r?r[1].replace(/<!\[CDATA\[|\]\]>/g,'').replace(/&amp;/g,'&').trim():''}),M=o.meta={kind:G(/<trk>[\s\S]*?<type>([^<]+)/)||G(/<Activity\s+Sport="([^"]+)/),name:G(/<trk>\s*<name>([\s\S]*?)<\/name>/)},T=s=>{const d=Date.parse(s);return d?d/1000:0};let m;
   if(/<TrainingCenterDatabase/i.test(t)){const re=/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;while(m=re.exec(t)){const a=/<LatitudeDegrees>([^<]+)/.exec(m[1]),b=/<LongitudeDegrees>([^<]+)/.exec(m[1]),c=/<Time>([^<]+)/.exec(m[1]);if(a&&b)o.push([+a[1],+b[1],c?T(c[1]):0])}return o}
   const re=/<(?:\w+:)?(?:trkpt|rtept)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?(?:trkpt|rtept)>)/g;
   while(m=re.exec(t)){const a=/\blat=["']([^"']+)/.exec(m[1]),b=/\blon=["']([^"']+)/.exec(m[1]),c=/<(?:\w+:)?time>([^<]+)/.exec(m[2]||'');if(a&&b)o.push([+a[1],+b[1],c?T(c[1]):0])}return o}
  async function track(name,buf){name=name.toLowerCase();if(name.endsWith('.gz')){buf=await pipe(new Blob([buf]),'gzip');name=name.slice(0,-3)}
-  return(name.endsWith('.fit')?fit(buf):xml(new TextDecoder().decode(buf))).filter(p=>isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=85&&Math.abs(p[1])<=180&&(p[0]||p[1]))}
+  const raw=name.endsWith('.fit')?fit(buf):xml(new TextDecoder().decode(buf)),out=raw.filter(p=>isFinite(p[0])&&isFinite(p[1])&&Math.abs(p[0])<=85&&Math.abs(p[1])<=180&&(p[0]||p[1]));out.meta=raw.meta;return out}
+ // What kind of ride it was, when there is no Strava table to say so.
+ function kind(m){m=m||{};if(m.sport!=null)return m.sport==21||m.sport==2&&(m.sub==28||m.sub==47)?'Електровелосипед':m.sport==2?m.sub==8||m.sub==9?'Гірський велосипед':m.sub==46?'Гравійний велосипед':'Велосипед':m.sport==1?'Біг':m.sport==11||m.sport==17?'Ходьба':m.sport==0?'Велопоїздка':'Інше';
+  const k=(m.kind||'').toLowerCase();return!k||k=='1'?'Велопоїздка':/run|^9$/.test(k)?'Біг':/walk|hik/.test(k)?'Ходьба':/e-?_?bik|ebike/.test(k)?'Електровелосипед':/mountain|mtb/.test(k)?'Гірський велосипед':/gravel/.test(k)?'Гравійний велосипед':/cycl|bik|ride|road/.test(k)?'Велосипед':'Інше'}
  const num=s=>{s=(s||'').replace(/[\s\u00a0]/g,'');if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return parseFloat(s)||0};
  // The table's headings follow the account language, so columns are found by position around the file name.
  function table(t){const R=csv(t.replace(/^\ufeff/,'')),body=R.slice(1).filter(r=>r.length>8),h=(R[0]||[]).map(s=>s.trim().toLowerCase());
@@ -192,7 +205,7 @@ const Reader=(()=>{
   if(f<0)throw Error('table');
   const at=(n,d)=>{const i=h.lastIndexOf(n);return i<0?d:i},g=at('activity gear',f-1),mv=at('moving time',f+4),ds=at('distance',f+5),up=at('elevation gain',f+8);
   return body.map(r=>({id:r[0],sid:/^\d{4,}$/.test(r[0].trim())?r[0].trim():'',date:r[1],name:r[2],type:r[3],gear:(r[g]||'').trim(),file:r[f]||'',h:num(r[mv]||r[5])/3600,km:num(r[ds])/1000,up:num(r[up]),y:+(/\b(20\d\d)\b/.exec(r[1])||[])[1]||0}))}
- return{unzip,table,track,csv}})();
+ return{unzip,table,track,csv,kind}})();
 if(typeof module!='undefined')module.exports=Reader;
 // Removes what GPS jamming and car rides leave in a track. Points are [lat, lon, unix seconds | 0].
 const Clean=(()=>{
@@ -204,7 +217,7 @@ const Clean=(()=>{
  const len=s=>{let d=0;for(let i=1;i<s.length;i++)d+=dist(s[i-1],s[i]);return d};
  const step=(a,b)=>a[2]&&b[2]?b[2]-a[2]:0;
  function pieces(p){const g=[];for(let i=1;i<p.length;i+=Math.max(1,p.length>>9))g.push(dist(p[i-1],p[i]));g.sort((a,b)=>a-b);
-  const mid=g[g.length>>1]||0,gap=Math.max(400,12*mid),S=[];let c=[],jumps=0;
+  const mid=g[g.length>>1]||0,timed=p.some(q=>q[2]),gap=timed?Math.max(400,12*mid):Math.max(5000,40*mid),S=[];let c=[],jumps=0;
   for(const q of p){const l=c[c.length-1];if(l){const d=dist(l,q),t=step(l,q),jump=t>0?d>25&&d/t>V:d>(l[2]&&q[2]?400:Math.max(1500,40*mid));
     if(jump||(t>0&&d>gap)){if(jump)jumps++;S.push(c);c=[]}}c.push(q)}
   if(c.length)S.push(c);return{S,jumps}}
@@ -327,34 +340,44 @@ const use=(t,on)=>{if(t.A)Object.assign(t,on||!t.B?t.A:t.B);return t};
 let zip=null,rows=[],cache={},from=0,to=0,ALL=[],rides=[],month=-1,bikes=[],bike=0,types=new Set,job=0;
 const RIDE=/ride|velomobile|handcycl|вело|їзд|поїзд|rower|jazda|rad|fahr|vélo|velo|cycl|cicl|bici|bike|fiets|cykl|sykl|pyör|kerékp|自転|骑行|騎/i;
 const fail=m=>{$('err').textContent=m;$('err').hidden=!m},prog=(t,v)=>{$('prog').hidden=!t;if(t){$('prog').firstChild.textContent=t;$('prog').lastChild.value=v}};
+const TRACK=/\.(fit|gpx|tcx)(\.gz)?$/i,isZip=f=>/\.zip$/i.test(f.name)||/zip/.test(f.type);
+// Every track inside the chosen files, looking into zips within zips (Garmin packs them that way).
+async function*tracks(files,deep=0){for(const f of files){if(isZip(f)){let Z;try{Z=await Reader.unzip(f)}catch{if(!deep)throw'Це не схоже на zip-архів або файл завантажився не повністю. Завантаж його ще раз і вибери знову.';continue}
+  const L=Z.names.filter(n=>!/(^|\/)(__MACOSX|\.)/.test(n));let k=0;for(const n of L){k++;if(TRACK.test(n))yield{path:f.name+'/'+n,name:n.split('/').pop(),get:()=>Z.get(n),at:k/L.length};else if(/\.zip$/i.test(n)&&deep<3){let b;try{b=await Z.get(n)}catch{continue}yield*tracks([new File([b],n.split('/').pop())],deep+1)}}}
+ else if(TRACK.test(f.name))yield{path:f.webkitRelativePath||f.name,name:f.name,get:()=>f.arrayBuffer(),at:0}}}
+function make(r,tr,bad){const t={id:String(r.id),sid:r.sid||'',s:0,n:r.name,g:r.gear,k:r.type,y:r.y,km:r.km,h:r.h,up:r.up,m:-1,d:'',bad:!!bad},s=(tr.find(p=>p[2])||[])[2],d=s?new Date(s*1000):new Date(r.date+' UTC');
+ if(!isNaN(d)){t.s=+d;t.m=d.getMonth();t.d=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}return build(t,tr)}
+let fresh=false;
 async function open(files){fail('');prog('Відкриваю…',0);
- let Z0;try{const z=files.find(f=>/\.zip$/i.test(f.name)||/zip/.test(f.type));
-  if(z){let Z,T;try{Z=await Reader.unzip(z)}catch{throw'Це не схоже на zip-архів або файл завантажився не повністю. Завантаж його ще раз і вибери знову.'}
-   const n=Z.names.find(n=>/(^|\/)activities\.csv$/i.test(n));if(!n)throw'У цьому архіві немає файлу activities.csv. Потрібен повний архів зі Strava, не розпакований і не перепакований.';
-   const root=n.slice(0,-'activities.csv'.length);try{T=Reader.table(new TextDecoder().decode(await Z.get(n)))}catch{throw'Не вдалося розібрати список активностей у цьому архіві.'}
-   Z0=Z;zip={get:f=>Z.get(root+f)};rows=T}
-  else{const by=new Map(files.map(f=>[f.name,f]));zip={get:f=>by.get(f).arrayBuffer()};rows=[];
-   for(const f of files){let tr=[];try{tr=await Reader.track(f.name,await f.arrayBuffer())}catch{}if(!tr.length)continue;let m=0,h=0;for(let i=1;i<tr.length;i++){const d=dist(tr[i-1],tr[i]),t=tr[i][2]-tr[i-1][2];if(t>0?d/t<30:!tr[i][2]&&d<5000){m+=d;if(t>0&&d/t>.6)h+=t}}
-    rows.push({id:f.name,date:'',name:f.name.replace(/\.(fit|gpx|tcx)(\.gz)?$/i,''),type:'Ride',gear:'',file:f.name,h:h/3600,km:m/1000,up:0,y:tr[0][2]?new Date(tr[0][2]*1000).getFullYear():0})}
-   if(!rows.length)throw'У цих файлах немає треків. Підходять FIT, GPX, TCX або zip-архів зі Strava.'}
-  cache={};month=-1;bike=0;const all=new Set(rows.map(r=>r.type));types=new Set([...all].filter(t=>RIDE.test(t)));if(!types.size)types=all;
-  $('types').replaceChildren(...(all.size>1?[...all].map(t=>{const l=document.createElement('label'),i=document.createElement('input');l.className='opt';i.type='checkbox';i.checked=types.has(t);i.onchange=()=>{i.checked?types.add(t):types.delete(t);load(from,to)};l.append(i,t);return l}):[]));
-  const ys=years();if(!ys.length)throw'В архіві немає активностей.';if(z)try{const n=[...Z0.names].find(n=>/(^|\/)bikes\.csv$/i.test(n));brand={};if(n)for(const r of Reader.csv(new TextDecoder().decode(await Z0.get(n))).slice(1))if(r[0])brand[r[0].trim()]=r.slice(1,3).join(' ')}catch{}await load(ys[0],ys[0]);
+ let Z0,made={};try{for(const z of files.filter(isZip)){let Z;try{Z=await Reader.unzip(z)}catch{continue}const n=Z.names.find(n=>/(^|\/)activities\.csv$/i.test(n));if(!n)continue;
+   const root=n.slice(0,-'activities.csv'.length);let T;try{T=Reader.table(new TextDecoder().decode(await Z.get(n)))}catch{continue}Z0=Z;zip={get:f=>Z.get(root+f)};rows=T;break}
+  if(!Z0){const R=[],had=new Set;let seen=0;const total=files.length;brand={};
+   for await(const f of tracks(files)){seen++;if(seen%5==1)prog(`Читаю треки: ${R.length}`,f.at||seen/Math.max(total,seen));let tr=[];try{tr=await Reader.track(f.name,await f.get())}catch{}if(tr.length<2)continue;
+    let m=0,h=0;for(let i=1;i<tr.length;i++){const d=dist(tr[i-1],tr[i]),t=tr[i][2]-tr[i-1][2];if(!tr[i][2]||!tr[i-1][2]){if(d<20000)m+=d}else if(t>0&&d/t<30){m+=d;if(d/t>.6)h+=t}}
+    const M=tr.meta||{},t0=(tr.find(p=>p[2])||[])[2]||0,km=M.km||m/1000,key=t0?Math.round(t0/60)+'_'+Math.round(km):f.path;if(had.has(key))continue;had.add(key);
+    const r={id:f.path,date:'',name:M.name||f.name.replace(TRACK,''),type:Reader.kind(M),gear:'',file:'',h:M.h||h/3600,km,up:M.up||0,y:t0?new Date(t0*1000).getFullYear():0};R.push(r);made[r.id]=make(r,tr)}
+   if(!R.length)throw'У цих файлах немає треків. Підходять FIT, GPX, TCX, папка з ними або архів зі Strava, Garmin, COROS чи Suunto.';
+   // No bikes are known here, so different kinds of ride get their own colours instead.
+   const kinds=new Set(R.map(r=>r.type).filter(t=>RIDE.test(t)));if(kinds.size>1)for(const r of R)if(kinds.has(r.type))r.gear=made[r.id].g=r.type;
+   rows=R;fresh=true}
+  cache=made;month=-1;bike=0;const all=new Set(rows.map(r=>r.type));types=new Set([...all].filter(t=>RIDE.test(t)));if(!types.size)types=all;
+  kindsUI([...all]);
+  const ys=years();if(!ys.length)throw'В архіві немає активностей.';if(Z0)try{const n=[...Z0.names].find(n=>/(^|\/)bikes\.csv$/i.test(n));brand={};if(n)for(const r of Reader.csv(new TextDecoder().decode(await Z0.get(n))).slice(1))if(r[0])brand[r[0].trim()]=r.slice(1,3).join(' ')}catch{}await load(ys[0],ys[0]);scrollTo(0,0);
  }catch(e){prog('');fail(typeof e=='string'?e:'Не вдалося прочитати файл. Спробуй ще раз або онови браузер.')}}
+const kindsUI=L=>$('types').replaceChildren(...(L.length>1?L.map(t=>{const l=document.createElement('label'),i=document.createElement('input');l.className='opt';i.type='checkbox';i.checked=types.has(t);i.onchange=()=>{i.checked?types.add(t):types.delete(t);load(from,to)};l.append(i,t);return l}):[]));
 let known=[];
 const years=()=>rows.length?[...new Set(rows.filter(r=>types.has(r.type)).map(r=>r.y))].sort((a,b)=>b-a):known;
 const inside=y=>y?y>=from&&y<=to:from==Math.min(...years().filter(Boolean),9999)&&to==Math.max(...years())||!years().some(Boolean);
 async function load(a,b){const me=++job,ys=years();if(!ys.includes(b))b=ys[0]||0;if(a>b)a=b;
  if(!rows.length){const miss=known.filter(y=>y>=a&&y<=b&&!ALL.some(t=>t.y==y));if(miss.length){fail(`Щоб побачити ${miss.length>1?'ці роки':miss[0]+' рік'}, вибери архів ще раз: у браузері збережено лише ті роки, які ти вже відкривав.`);period();return}
-  from=a;to=b;fail('');rides=ALL.filter(t=>inside(t.y));show(true);return}
+  from=a;to=b;fail('');rides=ALL.filter(t=>inside(t.y)&&types.has(t.k));show(true);save();return}
  from=a;to=b;period();const list=rows.filter(r=>types.has(r.type)&&inside(r.y)),todo=list.filter(r=>!cache[r.id]);let done=0,k=0;
- const one=async()=>{while(k<todo.length&&me==job){const r=todo[k++],t={id:String(r.id),sid:r.sid||'',s:0,n:r.name,g:r.gear,k:r.type,y:r.y,km:r.km,h:r.h,up:r.up,m:-1,d:'',bad:false};let tr=[];
-  if(r.file){try{const b=await zip.get(r.file);if(b)tr=await Reader.track(r.file,b);else t.bad=true}catch{t.bad=true}}
-  const s=(tr.find(p=>p[2])||[])[2],d=s?new Date(s*1000):new Date(r.date+' UTC');if(!isNaN(d)){t.s=+d;t.m=d.getMonth();t.d=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')}
-  if(me!=job)return;cache[r.id]=build(t,tr);done++;prog(`Читаю треки: ${done} з ${todo.length}`,done/todo.length)}};
+ const one=async()=>{while(k<todo.length&&me==job){const r=todo[k++];let tr=[],bad=false;
+  if(r.file){try{const b=await zip.get(r.file);if(b)tr=await Reader.track(r.file,b);else bad=true}catch{bad=true}}
+  if(me!=job)return;cache[r.id]=make(r,tr,bad);done++;prog(`Читаю треки: ${done} з ${todo.length}`,done/todo.length)}};
  if(todo.length)prog(`Читаю треки: 0 з ${todo.length}`,0);await Promise.all([one(),one(),one(),one()]);
  if(me!=job)return;prog('');rides=list.map(r=>cache[r.id]);strays(rides);rides.forEach(t=>use(t,$('fix').checked));ALL=Object.values(cache);known=ys;const bad=rides.filter(t=>t.bad).length;
- fail(bad?`${bad} ${plural(bad,'трек','треки','треків')} не вдалося прочитати. У цифрах вони враховані.`:'');show(true);if(todo.length)save()}
+ fail(bad?`${bad} ${plural(bad,'трек','треки','треків')} не вдалося прочитати. У цифрах вони враховані.`:'');show(true);if(todo.length||fresh){fresh=false;save()}}
 
 // ---------- view
 let PL=[];
@@ -384,7 +407,7 @@ const go=i=>{map.fitBounds(PL[i].b,{animate:false,padding:[12,12],maxZoom:14});w
 map.on('dragstart',()=>where(-1));worldReady.then(()=>{if(rides.length)areas()});
 const okB=r=>!bike||key(bike)==r.g;
 const bars=()=>{if(from!=to){const Y=[];for(let y=from;y<=to;y++)Y.push(y);return{k:r=>r.y-from,n:Y.map(String),w:'роками'}}return{k:r=>r.m,n:MN,w:'місяцями'}};
-function upd(){const B=bars();cur=rides.filter(r=>okB(r)&&(month<0||B.k(r)==month));legend();$('bh').textContent='Кілометри за '+B.w;$('mon').style.gridTemplateColumns=`repeat(${B.n.length},minmax(0,1fr))`;$('mon').classList.toggle('tight',from!=to&&B.n.length>8);const n=cur.length,S=k=>cur.reduce((s,r)=>s+r[k],0),H=S('h'),U=S('up');
+function upd(){const B=bars();cur=rides.filter(r=>okB(r)&&(month<0||B.k(r)==month));legend();$('bh').parentElement.hidden=!rides.some(r=>r.m>=0);$('nod').hidden=!rides.length||rides.every(r=>r.s);$('bh').textContent='Кілометри за '+B.w;$('mon').style.gridTemplateColumns=`repeat(${B.n.length},minmax(0,1fr))`;$('mon').classList.toggle('tight',from!=to&&B.n.length>8);const n=cur.length,S=k=>cur.reduce((s,r)=>s+r[k],0),H=S('h'),U=S('up');
  $('sum').innerHTML=`<b>${nf(n)}</b> ${plural(n,'поїздка','поїздки','поїздок')} &nbsp;<b>${nf(S('km'))}</b> км`+(H>=1?` &nbsp;<b>${nf(H)}</b> год у русі`:'')+(U>=1?` &nbsp;<b>${nf(U)}</b> м набору`:'');
  const km=B.n.map((_,i)=>rides.reduce((s,r)=>s+(okB(r)&&B.k(r)==i?r.km:0),0)),mx=Math.max(...km,1);
  $('mon').replaceChildren(...km.map((v,i)=>{const b=document.createElement('button');b.className=month>=0&&month!=i?'off':'';b.setAttribute('aria-pressed',month==i);b.setAttribute('aria-label',`${B.n[i]}: ${nf(v)} км`);b.innerHTML=`${v>=1000?(v/1000).toLocaleString('uk-UA',{maximumFractionDigits:1})+'т':nf(v)}<b style="height:${v/mx*100}px"></b><span>${from!=to&&B.n.length>8?'’'+B.n[i].slice(2):B.n[i]}</span>`;b.onclick=()=>{month=month==i?-1:i;upd()};return b}));
@@ -399,18 +422,18 @@ $('py').onclick=()=>{const y=years()[0];load(y,y)};$('pa').onclick=()=>{const ys
 $('yf').onchange=()=>{const a=+$('yf').value;load(a,Math.max(a,to))};$('yt').onchange=()=>{const b=+$('yt').value;load(Math.min(from,b),b)};$('mode').onchange=()=>{garage();upd()};
 $('fix').onchange=()=>{rides.forEach(t=>use(t,$('fix').checked));areas();upd()};
 $('hide').onchange=()=>{map.closePopup();heat.draw()};
-$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
+$('dir').onchange=$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
 $('copy').onclick=async()=>{const b=$('copy'),m=$('msg');let ok=true;try{await navigator.clipboard.writeText(m.value)}catch{m.focus();m.select();try{ok=document.execCommand('copy')}catch{ok=false}}b.textContent=ok?'Скопійовано':'Виділено: скопіюй вручну';setTimeout(()=>b.textContent='Скопіювати текст',2500)};
 $('again').onclick=()=>$('file').click();
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length)open(f)});
 
 // ---------- the last map is kept in this browser only, so a reload doesn't lose it
 const db=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open('velo-heat',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>ok();q.onsuccess=()=>{try{const t=q.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>ok()}catch{ok()}}}catch{ok()}});
-const save=()=>db('readwrite',s=>s.put({from,to,known,brand,auto,rides:ALL.map(t=>({...t,hi:0,lo:0,hiH:0,loH:0}))},'all'));
+const save=()=>db('readwrite',s=>s.put({from,to,known,brand,auto,types:[...types],rides:ALL.map(t=>({...t,hi:0,lo:0,hiH:0,loH:0}))},'all'));
 // Two taps: the first only asks, and the question goes away by itself.
 for(const b of document.querySelectorAll('.wipe')){let t;const calm=()=>{clearTimeout(t);b.classList.remove('sure');b.textContent='Видалити всі мої дані'};b.onclick=()=>{if(b.classList.contains('sure')){calm();wipe()}else{b.classList.add('sure');b.textContent='Точно видалити?';t=setTimeout(calm,4000)}}}
 async function wipe(){await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=true;drop('');for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)}
-db('readonly',s=>s.get('all')).then(v=>{if(!v||rows.length||!v.rides?.length)return;ALL=v.rides;known=v.known||[];brand=v.brand||{};auto=v.auto||new Map;from=v.from;to=v.to;ALL.forEach(t=>use(t,true));rides=ALL.filter(t=>inside(t.y));show(true)});
+db('readonly',s=>s.get('all')).then(v=>{if(!v||rows.length||!v.rides?.length)return;ALL=v.rides;known=v.known||[];brand=v.brand||{};auto=v.auto||new Map;from=v.from;to=v.to;ALL.forEach(t=>use(t,true));types=new Set(v.types||ALL.map(t=>t.k));kindsUI([...new Set(ALL.map(t=>t.k))]);rides=ALL.filter(t=>inside(t.y)&&types.has(t.k));show(true)});
 }
 // The animated example on the start screen. Everything in it is invented.
 {

@@ -29,6 +29,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 .pick{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--hot);color:var(--on);font-weight:600;font-size:17px;cursor:pointer;margin-top:14px}
 .pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:14px}summary{cursor:pointer;font-weight:600;padding:11px 0}details p{padding:0 0 12px}
+#msg{width:100%;font:15px/1.45 "Sofia Sans",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#copy{margin:8px 0 14px}#start details ol{margin:0 0 12px}
 #start small,.note{color:var(--dim);font-size:14px}
 #prog{padding:0 16px 14px}progress{width:100%;max-width:420px;height:10px;accent-color:var(--hot);display:block;margin-top:6px}
 #err{margin:0 16px 14px;padding:12px 14px;border:2px solid var(--hot);border-radius:8px;max-width:760px}
@@ -44,7 +45,15 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 <li>Лист із посиланням на архів прийде на пошту, інколи за кілька годин.</li>
 <li>Завантаж zip і вибери його тут, не розпаковуючи.</li>
 </ol>
-<details><summary>Посилання з листа Strava видає помилку</summary><p>Якщо замість завантаження відкрилася сторінка з кодом і словом Error, збій на боці Strava. Натисни кнопку в листі ще раз або замов новий архів і відкривай посилання вже з нового листа. Якщо не допомогло, напиши в підтримку Strava.</p></details>
+<details><summary>Посилання з листа Strava видає помилку</summary>
+<p>Якщо замість завантаження відкрилася сторінка з кодом і словом Error, збій на боці Strava. Новий архів можна замовити лише раз на тиждень, тому спершу спробуй так:</p>
+<ol><li>Натисни кнопку в листі ще раз трохи пізніше.</li><li>Якщо не допомогло, відкрий чат на <a href="https://support.strava.com">support.strava.com</a> і встав текст нижче. Спочатку відповість бот: попроси живу людину.</li><li>Додай знімок помилки, але обріж адресний рядок, бо в ньому посилання на твій архів.</li></ol>
+<textarea id="msg" readonly rows="9" lang="en" aria-label="Текст для підтримки Strava">Hi! I asked for a copy of my Strava data and got the email saying it's ready. But when I click "Download Archive", I don't get a file, just a page with an error (InvalidAccessKeyId).
+
+The link hasn't expired, so it looks like something is wrong with the link itself. I can only request the archive once a week, so I can't just try again.
+
+Could you send me a link that works, or let me request a new one sooner? If you're a bot, please pass this on to a human. Thanks!</textarea>
+<button class="plain" id="copy" type="button">Скопіювати текст</button></details>
 <details><summary>Спробувати одразу, без архіву</summary><p>Відкрий свою поїздку на strava.com, у меню ⋯ вибери Export Original. Зроби так із кількома поїздками й вибери всі файли разом кнопкою «Вибрати архів». Велосипедів, набору висоти й посилань на Strava у такій карті не буде, вони є лише в архіві.</p></details>
 <small>Архів читається просто у твоєму браузері й нікуди не надсилається. Готова карта лишається в цьому браузері, доки її не видалиш.</small>
 </div>
@@ -350,6 +359,7 @@ $('yf').onchange=()=>{const a=+$('yf').value;load(a,Math.max(a,to))};$('yt').onc
 $('fix').onchange=()=>{rides.forEach(t=>use(t,$('fix').checked));areas();upd()};
 $('hide').onchange=()=>{map.closePopup();heat.draw()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)open(f)};
+$('copy').onclick=async()=>{const b=$('copy'),m=$('msg');let ok=true;try{await navigator.clipboard.writeText(m.value)}catch{m.focus();m.select();try{ok=document.execCommand('copy')}catch{ok=false}}b.textContent=ok?'Скопійовано':'Виділено: скопіюй вручну';setTimeout(()=>b.textContent='Скопіювати текст',2500)};
 $('again').onclick=()=>$('file').click();
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files];if(f.length)open(f)});
 

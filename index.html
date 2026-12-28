@@ -29,6 +29,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 .pick{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:26px;background:var(--hot);color:var(--on);font-weight:600;font-size:17px;cursor:pointer;margin-top:14px}
 .pick:focus-within{outline:3px solid var(--ink);outline-offset:2px}.pick input{position:absolute;opacity:0;width:1px;height:1px}
 details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line);margin-bottom:14px}summary{cursor:pointer;font-weight:600;padding:11px 0}details p{padding:0 0 12px}
+#how{display:block;width:min(340px,100%);height:auto;border:1px solid var(--line);border-radius:14px;margin:4px 0 6px}#how+.note{margin-bottom:14px}
 #msg{width:100%;font:15px/1.45 "Sofia Sans",system-ui,sans-serif;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}#copy{margin:8px 0 14px}#start details ol{margin:0 0 12px}
 #start small,.note{color:var(--dim);font-size:14px}
 #prog{padding:0 16px 14px}progress{width:100%;max-width:420px;height:10px;accent-color:var(--hot);display:block;margin-top:6px}
@@ -45,6 +46,8 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 <li>Лист із посиланням на архів прийде на пошту, інколи за кілька годин.</li>
 <li>Завантаж zip і вибери його тут, не розпаковуючи.</li>
 </ol>
+<video id="how" controls playsinline preload="none" poster="arkhiv-strava.jpg" width="1080" height="1350" aria-label="Відео без звуку: як отримати архів зі Strava, 7 кроків"><source src="arkhiv-strava.mp4" type="video/mp4"></video>
+<p class="note">Відеоінструкція, 52 секунди, без звуку.</p>
 <details><summary>Посилання з листа Strava видає помилку</summary>
 <p>Якщо замість завантаження відкрилася сторінка з кодом і словом Error, збій на боці Strava. Новий архів можна замовити лише раз на тиждень, тому спершу спробуй так:</p>
 <ol><li>Натисни кнопку в листі ще раз трохи пізніше.</li><li>Якщо не допомогло, відкрий чат на <a href="https://support.strava.com">support.strava.com</a> і встав текст нижче. Спочатку відповість бот: попроси живу людину.</li><li>Додай знімок помилки, але обріж адресний рядок, бо в ньому посилання на твій архів.</li></ol>

@@ -62,11 +62,16 @@ Could you send me a link that works, or let me request a new one sooner? If you'
 </div>
 <div id="prog" hidden role="status"><span></span><progress max="1" value="0"></progress></div>
 <div id="err" role="alert" hidden></div>
-<style>#period{gap:6px;flex-wrap:wrap}#period button{flex:0 1 auto;padding:0 min(14px,2.6vw);font-size:clamp(14px,3.8vw,15px)}#set{padding:4px 16px 14px;margin:0 0 12px;border-block:1px solid var(--line)}.fld{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}.fld>span{font-weight:600;min-width:92px}select{font:600 16px "Sofia Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+<style>#period{gap:6px;flex-wrap:wrap}#period button{flex:0 1 auto;padding:0 min(14px,2.6vw);font-size:clamp(14px,3.8vw,15px)}#period i{display:none}@media(max-width:560px){#period i{display:block;flex:0 0 100%;height:0;margin-top:-6px}}#pl span{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd{display:inline-flex;align-items:center;gap:8px}.dd::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s}.dd[aria-expanded=true]{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)}.dd[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
+.drop{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s,visibility .25s}.drop>div{overflow:hidden;min-height:0}.drop.open{grid-template-rows:1fr;visibility:visible}
+#places{flex-wrap:wrap}#places small{font-weight:400;font-size:13px;opacity:.75;margin-left:6px}
+#set{padding:4px 16px 14px;margin:0 0 12px;border-block:1px solid var(--line)}.fld{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 0}.fld>span{font-weight:600;min-width:92px}select{font:600 16px "Sofia Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
 #cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:2px 20px;padding-bottom:6px}#cols label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}#cols input{width:38px;height:30px;flex:none;padding:0;border:0;background:none;cursor:pointer}#cols .note{margin-left:auto;text-align:right}
 s{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:0 0 0 1.5px var(--bg)}</style>
-<nav class="chips" id="period" aria-label="Період" hidden><button id="py">За рік</button><button id="pa">За весь час</button><button id="ps" aria-expanded="false" aria-controls="set">Налаштування</button></nav>
-<div id="set" hidden>
+<nav class="chips" id="period" aria-label="Період" hidden><button id="py">За рік</button><button id="pa">За весь час</button><i></i><button id="pl" class="dd" aria-expanded="false" aria-controls="placesd"><span>Локації</span></button><button id="ps" class="dd" aria-expanded="false" aria-controls="setd"><span>Налаштування</span></button></nav>
+<div class="drop" id="placesd"><div><nav class="chips" id="places" aria-label="Локації"></nav></div></div>
+<div class="drop" id="setd"><div><div id="set">
 <div id="yrs" class="fld"><span>Період</span><label>з <select id="yf" aria-label="З року"></select></label><label>по <select id="yt" aria-label="По рік"></select></label></div>
 <label class="fld"><span>Колір ліній</span><select id="mode"><option value="bike">за велосипедом</option><option value="heat">за кількістю проїздів</option></select></label>
 <div id="cols" role="group" aria-label="Кольори велосипедів"></div>
@@ -74,8 +79,7 @@ s{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px
 <label class="opt"><input type="checkbox" id="fix" checked><span>Прибирати збої GPS і поїздки не на велосипеді<br><span class="note">Вирізає стрибки й прямі лінії від глушіння (зокрема «польоти» в Ліму), довгі ділянки понад 60 км/год та поїздки із середньою швидкістю понад 45 км/год.</span></span></label>
 <details id="fixes" hidden><summary></summary><ul></ul></details>
 <div id="types" role="group" aria-label="Види активностей"></div>
-</div>
-<nav class="chips" id="places" aria-label="Місця"></nav>
+</div></div></div>
 <style>
 #map{height:62vh;height:62svh;min-height:380px;background:var(--land);z-index:0;font:inherit}
 .dark #map .leaflet-gl-layer,.dark #map .leaflet-tile-pane .leaflet-layer{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.9)}
@@ -323,9 +327,11 @@ async function load(a,b){const me=++job,ys=years();if(!ys.includes(b))b=ys[0]||0
 
 // ---------- view
 let PL=[];
+const drop=k=>{for(const[b,d]of[['ps','setd'],['pl','placesd']]){$(b).setAttribute('aria-expanded',b==k);$(d).classList.toggle('open',b==k)}};
+const where=i=>{press($('places'),i);$('pl').firstChild.textContent=i>=0&&PL[i]?'Локація: '+PL[i].n:'Локації'};
 const span=()=>from&&from==to?String(from):from?`${from}–${to}`:'';
 function period(){const ys=years().filter(Boolean),hi=ys[0],lo=ys[ys.length-1],one=from==hi&&to==hi,all=from==lo&&to==hi&&!one;$('period').hidden=!hi;$('py').setAttribute('aria-pressed',one);$('pa').setAttribute('aria-pressed',all);$('pa').hidden=ys.length<2;
- $('py').title=hi+' рік';$('ps').textContent='Налаштування'+(one||all?'':' · '+span());for(const[i,v]of[['yf',from],['yt',to]]){const e=$(i);e.replaceChildren(...ys.slice().reverse().map(y=>new Option(y,y)));e.value=v}$('yrs').hidden=ys.length<2}
+ $('py').title=hi+' рік';$('ps').firstChild.textContent='Налаштування'+(one||all?'':' · '+span());for(const[i,v]of[['yf',from],['yt',to]]){const e=$(i);e.replaceChildren(...ys.slice().reverse().map(y=>new Option(y,y)));e.value=v}$('yrs').hidden=ys.length<2}
 function show(fit){$('start').hidden=true;$('res').hidden=false;$('ttl').textContent='Мої велопоїздки '+span();month=-1;period();
  const g={};rides.forEach(r=>g[r.g]=(g[r.g]||0)+1);const names=Object.keys(g).filter(Boolean).sort((a,b)=>g[b]-g[a]);bikes=['Усі',...names,...(names.length&&g['']?['Не вказано']:[])];if(bike>=bikes.length||fit)bike=0;if(rows.length)paint(rows.filter(r=>types.has(r.type)).map(r=>({g:r.gear,k:r.type})));else if(!auto.size)paint(ALL);garage();
  report();areas();if(fit&&PL.length)go(0);upd()}
@@ -338,13 +344,13 @@ function garage(){const on=byBike();chip($('bike'),bikes.length>1?bikes:[],i=>{b
 function report(){const W={gps:'вирізано стрибки GPS',car:'вирізано ділянку на авто чи потязі',fake:'GPS показав інше місце, на карті немає',speed:'середня швидкість не велосипедна, прибрано'},L=rides.filter(t=>t.why&&t.why.length).sort((a,b)=>(b.s||0)-(a.s||0)),D=$('fixes');D.hidden=!L.length;if(!L.length)return;
  D.firstElementChild.textContent=`Виправлено треків: ${L.length}`;D.lastElementChild.replaceChildren(...L.map(t=>{const li=document.createElement('li'),s=document.createElement('span'),n=t.n||'Без назви';s.textContent=' – '+t.why.map(w=>W[w]).join(', ');if(t.sid){const a=document.createElement('a');a.href='https://www.strava.com/activities/'+t.sid;a.target='_blank';a.rel='noopener';a.textContent=n;li.append(t.d?t.d+' ':'',a,s)}else li.append((t.d?t.d+' ':'')+n,s);return li}))}
 function areas(){const C=[];for(const r of rides){if(!r.b)continue;const q=r.hi[r.hi.length>>1],p=[lat(q[1]),lng(q[0])];let c=C.find(c=>dist(c.p,p)<70000);if(!c)C.push(c={p,r:[]});c.r.push(r)}
- PL=C.sort((a,b)=>b.r.length-a.r.length).slice(0,6).map(c=>{const X=[],Y=[];for(const r of c.r)for(const q of r.lo)for(let i=0;i<q.length;i+=8){X.push(q[i]);Y.push(q[i+1])}X.sort((a,b)=>a-b);Y.sort((a,b)=>a-b);const e=c.r.length>5?.08:0,at=(A,f)=>A[Math.min(A.length-1,Math.floor(f*A.length))];
+ PL=C.sort((a,b)=>b.r.length-a.r.length).slice(0,14).map(c=>{const X=[],Y=[];for(const r of c.r)for(const q of r.lo)for(let i=0;i<q.length;i+=8){X.push(q[i]);Y.push(q[i+1])}X.sort((a,b)=>a-b);Y.sort((a,b)=>a-b);const e=c.r.length>5?.08:0,at=(A,f)=>A[Math.min(A.length-1,Math.floor(f*A.length))];
   let n='';if(world){let best=0;for(const p of world.places){const d=dist([p.a,p.o],[lat(at(Y,.5)),lng(at(X,.5))]);if(d<60000){const s=p.pop/(1+(d/15000)**2);if(s>best){best=s;n=p.n}}}}
   if(world&&!n){let m=1e12;for(const p of world.places){const d=dist([p.a,p.o],[lat(at(Y,.5)),lng(at(X,.5))]);if(d<m){m=d;n=p.n}}}
-  return{n:n||'Місце',b:[[lat(at(Y,1-e)),lng(at(X,e))],[lat(at(Y,e)),lng(at(X,1-e))]]}});
- const had=new Set;PL=PL.filter(p=>!had.has(p.n)&&had.add(p.n));chip($('places'),PL.length>1?PL.map(p=>p.n):[],go)}
-const go=i=>{map.fitBounds(PL[i].b,{animate:false,padding:[12,12],maxZoom:14});press($('places'),i)};
-map.on('dragstart',()=>press($('places'),-1));worldReady.then(()=>{if(rides.length)areas()});
+  return{c:c.r.length,n:n||'Місце',b:[[lat(at(Y,1-e)),lng(at(X,e))],[lat(at(Y,e)),lng(at(X,1-e))]]}});
+ const had=new Set;PL=PL.filter(p=>{if(!had.has(p.n))return had.add(p.n);PL.find(q=>q.n==p.n).c+=p.c;return false});chip($('places'),PL.map(p=>p.n),i=>{go(i);drop('')});[...$('places').children].forEach((b,i)=>{const q=document.createElement('small');q.textContent=PL[i].c;b.append(q)});$('pl').hidden=PL.length<2;where(-1)}
+const go=i=>{map.fitBounds(PL[i].b,{animate:false,padding:[12,12],maxZoom:14});where(i)};
+map.on('dragstart',()=>where(-1));worldReady.then(()=>{if(rides.length)areas()});
 const okB=r=>!bike||key(bike)==r.g;
 const bars=()=>{if(from!=to){const Y=[];for(let y=from;y<=to;y++)Y.push(y);return{k:r=>r.y-from,n:Y.map(String),w:'роками'}}return{k:r=>r.m,n:MN,w:'місяцями'}};
 function upd(){const B=bars();cur=rides.filter(r=>okB(r)&&(month<0||B.k(r)==month));legend();$('bh').textContent='Кілометри за '+B.w;$('mon').style.gridTemplateColumns=`repeat(${B.n.length},minmax(0,1fr))`;$('mon').classList.toggle('tight',from!=to&&B.n.length>8);const n=cur.length,S=k=>cur.reduce((s,r)=>s+r[k],0),H=S('h'),U=S('up');
@@ -358,7 +364,7 @@ map.on('click',e=>{const k=2**map.getZoom(),x=MX(e.latlng.lng),y=MY(e.latlng.lat
  if(!hit.length)return;const d=document.createElement('div'),h=document.createElement('strong'),ul=document.createElement('ul');h.textContent=`${hit.length} ${plural(hit.length,'поїздка','поїздки','поїздок')} тут`;
  hit.slice(0,200).forEach(t=>{const li=document.createElement('li'),s=document.createElement('span');s.textContent=(t.d?t.d+(from!=to&&t.y?'.'+t.y:'')+' · ':'')+t.km.toLocaleString('uk-UA',{maximumFractionDigits:1})+' км ';const nm=t.n||'Без назви';if(t.sid){const a=document.createElement('a');a.href='https://www.strava.com/activities/'+t.sid;a.target='_blank';a.rel='noopener';a.title='Відкрити у Strava';if(byBike()){const c=document.createElement('s');c.style.background=color(t.g);a.append(c)}a.append(s,nm,' ↗');li.append(a)}else li.append(s,nm);ul.append(li)});
  if(hit.length>200){const li=document.createElement('li');li.textContent='…і ще '+(hit.length-200);ul.append(li)}d.append(h,ul);if(hit.some(t=>t.sid)){const p=document.createElement('p');p.className='note';p.textContent='Натисни на поїздку, щоб відкрити її у Strava. GPX там у меню ⋯ → Export GPX.';d.append(p)}L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(d).openOn(map)});
-$('py').onclick=()=>{const y=years()[0];load(y,y)};$('pa').onclick=()=>{const ys=years().filter(Boolean);load(ys[ys.length-1],ys[0])};$('ps').onclick=()=>{const o=$('set').hidden;$('set').hidden=!o;$('ps').setAttribute('aria-expanded',o)};
+$('py').onclick=()=>{const y=years()[0];load(y,y)};$('pa').onclick=()=>{const ys=years().filter(Boolean);load(ys[ys.length-1],ys[0])};for(const b of['ps','pl'])$(b).onclick=()=>drop($(b).getAttribute('aria-expanded')=='true'?'':b);
 $('yf').onchange=()=>{const a=+$('yf').value;load(a,Math.max(a,to))};$('yt').onchange=()=>{const b=+$('yt').value;load(Math.min(from,b),b)};$('mode').onchange=()=>{garage();upd()};
 $('fix').onchange=()=>{rides.forEach(t=>use(t,$('fix').checked));areas();upd()};
 $('hide').onchange=()=>{map.closePopup();heat.draw()};
@@ -370,7 +376,7 @@ addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e
 // ---------- the last map is kept in this browser only, so a reload doesn't lose it
 const db=(mode,fn)=>new Promise(ok=>{try{const q=indexedDB.open('velo-heat',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>ok();q.onsuccess=()=>{try{const t=q.result.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>ok()}catch{ok()}}}catch{ok()}});
 const save=()=>db('readwrite',s=>s.put({from,to,known,brand,auto,rides:ALL.map(t=>({...t,hi:0,lo:0,hiH:0,loH:0}))},'all'));
-$('wipe').onclick=async()=>{await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=$('set').hidden=true;for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)};
+$('wipe').onclick=async()=>{await db('readwrite',s=>s.clear());job++;zip=null;rows=[];rides=[];cur=[];cache={};PL=[];ALL=[];known=[];auto=new Map;from=to=0;$('period').hidden=true;drop('');for(const i of['places','bike','types','cols'])$(i).replaceChildren();$('sum').textContent='';$('ttl').textContent='Теплова карта твоїх велопоїздок';$('res').hidden=true;$('start').hidden=false;fail('');map.closePopup();heat.draw();scrollTo(0,0)};
 db('readonly',s=>s.get('all')).then(v=>{if(!v||rows.length||!v.rides?.length)return;ALL=v.rides;known=v.known||[];brand=v.brand||{};auto=v.auto||new Map;from=v.from;to=v.to;ALL.forEach(t=>use(t,true));rides=ALL.filter(t=>inside(t.y));show(true)});
 }
 </script>

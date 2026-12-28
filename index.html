@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Теплова карта велопоїздок</title>
+<title>dekotyv – теплова карта велопоїздок</title>
+<meta property="og:title" content="dekotyv – де котив?">
+<meta property="og:description" content="Теплова карта велопоїздок з твого архіву Strava">
 <meta name="description" content="Теплова карта велопоїздок з твого архіву Strava. Файл читається у браузері й нікуди не надсилається.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css">
@@ -18,6 +20,7 @@ p{margin:0}button{font:600 15px "Sofia Sans",system-ui,sans-serif;color:inherit;
 </style></head><body>
 <style>
 header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+.brand{padding:14px 16px 0;color:var(--dim)}.brand b{font:800 24px/1 "Sofia Sans Condensed",system-ui,sans-serif;color:var(--hot);margin-right:4px}
 #sum{color:var(--dim)}#sum b{color:var(--ink);font-size:20px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px}.chips:empty{display:none}
 .chips button,.plain{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:none}
@@ -29,6 +32,7 @@ header{padding:16px 16px 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-ite
 #prog{padding:0 16px 14px}progress{width:100%;max-width:420px;height:10px;accent-color:var(--hot);display:block;margin-top:6px}
 #err{margin:0 16px 14px;padding:12px 14px;border:2px solid var(--hot);border-radius:8px;max-width:760px}
 </style>
+<div class="brand"><b>dekotyv</b> <span>де котив?</span></div>
 <header><h1 id="ttl">Теплова карта твоїх велопоїздок</h1><p id="sum" aria-live="polite"></p></header>
 <div id="start">
 <p>Покаже, де ти їздиш найчастіше, скільки накатано за рік і на якому велосипеді. Потрібен архів твоїх даних зі Strava.</p>

@@ -74,7 +74,7 @@ s{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px
 <label class="opt"><input type="checkbox" id="fix" checked><span>Прибирати збої GPS і поїздки не на велосипеді<br><span class="note">Вирізає стрибки й прямі лінії від глушіння (зокрема «польоти» в Ліму), довгі ділянки понад 60 км/год та поїздки із середньою швидкістю понад 45 км/год.</span></span></label>
 <details id="fixes" hidden><summary></summary><ul></ul></details>
 <div id="types" role="group" aria-label="Види активностей"></div>
-<div class="row"><button class="plain" id="again">Інший архів</button><button class="plain" id="wipe">Видалити мої дані з цього браузера</button></div></div>
+</div>
 <nav class="chips" id="places" aria-label="Місця"></nav>
 <style>
 #map{height:62vh;height:62svh;min-height:380px;background:var(--land);z-index:0;font:inherit}
@@ -103,6 +103,7 @@ section{padding:14px 16px 8px}
 <div id="res" hidden>
 <div id="leg"><span id="lg"></span><div id="ramp"><canvas width="256" height="1"></canvas></div><span>Натисни на лінію, щоб побачити поїздки й відкрити їх у Strava</span></div>
 <section><h2 id="bh">Кілометри за місяцями</h2><p class="note">т – тисяча</p><div id="mon"></div></section>
+<section id="data"><h2>Мої дані</h2><p class="note">Карта збережена лише в цьому браузері, тому лишається й після оновлення сторінки.</p><div class="row"><button class="plain" id="again">Вибрати інший архів</button><button class="plain" id="wipe">Видалити мої дані</button></div></section>
 
 </div>
 <footer>Архів не залишає твого браузера, але сервер карт OpenFreeMap бачить, які ділянки карти ти відкриваєш. Неофіційний інструмент, не пов'язаний зі Strava.</footer>
